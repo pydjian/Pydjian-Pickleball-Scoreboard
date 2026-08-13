@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pydjian Pickleball Scoreboard</title>
+
+    <!-- Tab Bar Favicon (Self-contained SVG) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='6' y='3' width='10' height='13' rx='5' ry='5' fill='%232563eb' fill-opacity='0.2' /><rect x='6' y='3' width='10' height='13' rx='5' ry='5' /><path d='M11 16v5a1 1 0 0 0 2 0v-5' /><circle cx='18' cy='8' r='2.5' fill='%232563eb' /></svg>">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind Configuration for Dark Mode -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#152033', 
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --primary-font: 'ui-sans-serif, system-ui, sans-serif';
+        }
+
+        body {
+            font-family: var(--primary-font);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* --- THEME DEFINITIONS --- */
+        body.theme-neon { background-color: #05050a; color: #00ffcc; }
+        body.theme-neon .custom-themed-box { background: rgba(0, 20, 20, 0.8); border-color: #00ffcc; box-shadow: 0 0 20px rgba(0,255,204,0.3); }
+
+        body.theme-retro-led { background-color: #0a0000; color: #ff3300; font-family: 'Courier New', Courier, monospace; }
+        body.theme-retro-led .custom-themed-box { background: #1a0505; border-color: #ff3300; box-shadow: inset 0 0 15px rgba(255,51,0,0.5); }
+
+        body.theme-espn { background-color: #0d1b2a; color: #ffffff; }
+        body.theme-espn .custom-themed-box { background: #1b263b; border-color: #e63946; }
+
+        body.theme-nba { background-color: #1d3557; color: #f1faee; }
+        body.theme-nba .custom-themed-box { background: #457b9d; border-color: #1d3557; }
+
+        body.theme-kantigo { background-color: #2b2d42; color: #edf2f4; }
+        body.theme-kantigo .custom-themed-box { background: #8d99ae; border-color: #d90429; }
+
+        body.theme-noir { background-color: #000000; color: #ffffff; }
+        body.theme-noir .custom-themed-box { background: #111111; border-color: #333333; }
+
+        body.theme-minimalist { background-color: #f8fafc; color: #0f172a; }
+        body.theme-minimalist .custom-themed-box { background: #ffffff; border-color: #cbd5e1; }
+
+        body.theme-carbon { background-color: #121212; color: #e0e0e0; }
+        body.theme-carbon .custom-themed-box { background: #1e1e1e; border-color: #333333; }
+
+        body.theme-vibrant { background-color: #3a0ca3; color: #4cc9f0; }
+        body.theme-vibrant .custom-themed-box { background: #480ca8; border-color: #f72585; }
+        /* -------------------------- */
+
+        .active-serving-team {
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.35);
+        }
+
+        .inactive-team {
+            border-color: rgba(148, 163, 184, 0.15);
+            opacity: 0.7;
+        }
+
+        /* Score Pulse Micro-Animation */
+        @keyframes scorePulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); filter: brightness(1.2); }
+            100% { transform: scale(1); }
+        }
+        .score-animate {
+            animation: scorePulse 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Subtle & Elegant Match Winner Glow & Pulse Animation */
+        @keyframes matchWinnerGlow {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 35px rgba(234, 179, 8, 0.4), inset 0 0 20px rgba(234, 179, 8, 0.2);
+                border-color: rgba(234, 179, 8, 0.8);
+            }
+            50% {
+                transform: scale(1.015);
+                box-shadow: 0 0 50px rgba(234, 179, 8, 0.7), inset 0 0 30px rgba(234, 179, 8, 0.4);
+                border-color: rgba(250, 204, 21, 1);
+            }
+        }
+        .match-winner-animation {
+            animation: matchWinnerGlow 3s ease-in-out infinite;
+            border-color: #eab308 !important;
+            opacity: 1 !important;
+        }
+
+        /* Modal Animation */
+        .modal-enter { opacity: 0; transform: scale(0.95); }
+        .modal-enter-active {
+            opacity: 1; transform: scale(1);
+            transition: opacity 200ms ease-out, transform 200ms ease-out;
+        }
+
+        /* Editable fields hover states */
+        [contenteditable="true"] {
+            outline: none;
+            cursor: text;
+            transition: background-color 0.2s;
+            border-radius: 0.375rem;
+            padding: 0.125rem 0.5rem;
+            border: 1px dashed transparent;
+            display: inline-block;
+            text-align: center;
+        }
+        [contenteditable="true"]:hover, [contenteditable="true"]:focus {
+            border-color: #94a3b8;
+            background-color: rgba(148, 163, 184, 0.1); 
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+        /* Custom Text Outline & Shadow */
+        .text-fx {
+            text-shadow: 3px 4px 6px rgba(0, 0, 0, 0.25);
+            -webkit-text-stroke: 2px rgba(15, 23, 42, 0.7);
+        }
+        .dark .text-fx {
+            text-shadow: 4px 5px 8px rgba(0, 0, 0, 0.85);
+            -webkit-text-stroke: 2px rgba(248, 250, 252, 0.7);
+        }
+
+        /* Glowing Background Effect for Team Names */
+        .team-name-glow {
+            padding: 0.75rem 1.5rem;
+            border-radius: 1.25rem;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, rgba(255, 255, 255, 0.8) 100%);
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.3), inset 0 0 12px rgba(59, 130, 246, 0.15);
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+        .dark .team-name-glow {
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, rgba(15, 23, 42, 0.6) 100%);
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.4), inset 0 0 20px rgba(59, 130, 246, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 md:p-6 lg:p-8 relative bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-50 overflow-x-hidden">
+
+    <!-- Spectator Fullscreen Overlay (Hidden by Default) -->
+    <div id="fullscreen-overlay" class="hidden fixed inset-0 bg-slate-900/95 z-[100] flex flex-col items-center justify-center cursor-pointer text-white text-3xl md:text-4xl font-bold backdrop-blur-sm transition-opacity text-center p-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 md:h-24 md:w-24 mb-6 text-blue-500 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+        Click anywhere to enter Fullscreen
+    </div>
+
+    <!-- Timeout Countdown Overlay -->
+    <div id="timeout-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[150] flex flex-col items-center justify-center p-4 md:p-6 text-white transition-all">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-10 md:p-16 max-w-2xl w-full text-center shadow-2xl flex flex-col items-center relative overflow-hidden">
+            <div class="absolute -top-12 -left-12 w-32 h-32 bg-amber-500/20 rounded-full blur-2xl"></div>
+            <div class="absolute -bottom-12 -right-12 w-32 h-32 bg-blue-500/20 rounded-full blur-2xl"></div>
+
+            <span class="text-sm md:text-base font-black uppercase tracking-widest text-white bg-gradient-to-r from-amber-500 to-orange-600 border-2 border-amber-300 px-6 py-2 rounded-full mb-4 shadow-lg shadow-amber-500/30 whitespace-nowrap inline-block">Official Timeout</span>
+
+            <h3 id="timeout-team-title" class="text-3xl md:text-5xl font-extrabold mb-1 text-white">Team 1</h3>
+            <p class="text-slate-400 text-sm md:text-base mb-6">60 Seconds Time-Out in Progress</p>
+
+            <div class="relative flex items-center justify-center w-48 h-48 md:w-60 md:h-60 rounded-full bg-slate-800/60 mb-8 shadow-inner">
+                <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" class="text-slate-700/60" stroke-width="6"></circle>
+                    <circle id="timeout-progress-circle" cx="50" cy="50" r="44" fill="none" stroke="currentColor" class="text-amber-400 transition-all duration-1000 linear" stroke-width="6" stroke-dasharray="276.46" stroke-dashoffset="0" stroke-linecap="round"></circle>
+                </svg>
+                <div class="flex flex-col items-center justify-center z-10">
+                    <span id="timeout-countdown" class="text-6xl md:text-7xl font-black font-mono text-amber-400 text-fx">60</span>
+                    <span class="text-[10px] md:text-xs text-slate-400 uppercase tracking-wider font-semibold mt-1">Seconds</span>
+                </div>
+            </div>
+
+            <div id="timeout-controls-container" class="flex flex-col sm:flex-row items-center gap-4 w-full">
+                <button id="timeout-pause-btn" onclick="toggleTimeoutPause()" class="flex-1 w-full bg-slate-800 hover:bg-slate-700 text-white py-3.5 md:py-4 rounded-xl font-bold transition-all border border-slate-700 text-base cursor-pointer">Pause</button>
+                <button id="timeout-end-btn" onclick="closeTimeoutModal()" class="flex-1 w-full bg-red-600 hover:bg-red-500 text-white py-3.5 md:py-4 rounded-xl font-bold transition-all shadow-lg shadow-red-600/30 text-base cursor-pointer">End Timeout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Right Action Buttons -->
+    <div id="top-right-buttons" class="absolute top-4 right-4 md:top-6 md:right-6 flex items-center gap-2 z-30">
+        <button onclick="toggleMainFullscreen()" class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 p-2.5 md:p-3 rounded-xl flex items-center justify-center transition-all shadow-sm cursor-pointer" title="Toggle Fullscreen">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+        </button>
+
+        <button onclick="openSpectatorView()" class="bg-indigo-600 hover:bg-indigo-500 text-white p-2.5 md:p-3 rounded-xl flex items-center justify-center transition-all shadow-md shadow-indigo-600/30 font-medium border border-indigo-500 cursor-pointer" title="Spectator View">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+        </button>
+
+        <button onclick="openSettings()" class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 p-2.5 md:p-3 rounded-xl flex items-center justify-center transition-all shadow-sm cursor-pointer" title="Options">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- Main Scoreboard Container -->
+    <div class="max-w-7xl w-full flex flex-col custom-themed-box bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800/80 z-10 transition-colors duration-300">
+
+        <!-- Header -->
+        <div class="bg-slate-100/60 dark:bg-slate-850/60 backdrop-blur-md py-4 md:py-6 px-4 text-center border-b border-slate-200/60 dark:border-slate-800/60 transition-colors duration-300">
+            <h1 id="display-tournament-name" contenteditable="true" spellcheck="false" onblur="handleInlineEdit('tournament')" onkeydown="handleEnter(event)" class="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white inline-block w-full max-w-full text-fx break-words">MATCH SCOREBOARD</h1>
+            
+            <div class="absolute top-2 left-4 hidden md:flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+                <span class="text-[10px] font-mono tracking-widest text-slate-400 uppercase">PYDJIAN SCOREBOARDS PRO LIVE</span>
+            </div>
+            
+            <div id="header-score-container" class="flex items-center justify-center gap-3 mt-2 md:mt-4">
+                <p id="announce-display" class="text-blue-600 dark:text-blue-400 font-mono text-lg md:text-xl font-medium tracking-wide">Score: 0 - 0 - 2</p>
+            </div>
+        </div>
+
+        <!-- Score Areas -->
+        <div class="flex flex-col md:flex-row gap-6 lg:gap-8 p-4 md:p-8 lg:p-10 relative bg-transparent transition-colors duration-300 flex-1" id="panels-container">
+
+            <div class="hidden md:flex absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20 flex-col gap-3 items-center justify-center pointer-events-none">
+                <span id="display-match-type" class="bg-indigo-100 text-indigo-700 dark:bg-indigo-600 dark:text-white text-sm md:text-base px-4 md:px-6 py-1.5 md:py-2 rounded-full font-extrabold uppercase tracking-widest shadow-xl border-2 border-indigo-200 dark:border-indigo-500 whitespace-nowrap">Doubles</span>
+                <span id="display-winning-score" class="bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200 border-2 border-slate-300 dark:border-slate-600 text-sm md:text-base px-4 md:px-6 py-1.5 md:py-2 rounded-full font-extrabold uppercase tracking-widest shadow-xl whitespace-nowrap">Game to 11</span>
+                <div id="point-alert-badge" class="hidden bg-red-600 text-white text-xs md:text-sm px-4 py-1 rounded-full font-black uppercase tracking-widest shadow-lg animate-bounce whitespace-nowrap">Match Point</div>
+            </div>
+
+            <!-- Team 1 Panel -->
+            <div id="team1-panel" class="flex-1 custom-themed-box bg-white/50 dark:bg-slate-850/50 backdrop-blur-md border-2 rounded-3xl p-6 md:p-8 flex flex-col items-center justify-between transition-all duration-300 active-serving-team relative group order-1 min-h-[350px] md:min-h-[450px] shadow-xl">
+                <div class="team-name-glow flex items-center justify-center w-full mb-4">
+                    <h2 id="display-t1-name" contenteditable="true" spellcheck="false" onblur="handleInlineEdit('t1')" onkeydown="handleEnter(event)" title="Click to edit" class="text-4xl md:text-5xl lg:text-6xl font-black text-slate-800 dark:text-slate-100 text-center w-full tracking-tight break-words">Team 1</h2>
+                </div>
+
+                <div id="t1-score" onclick="handleScoreClick(1)" class="leading-none font-black my-auto text-slate-900 dark:text-white tracking-tighter text-fx cursor-pointer select-none hover:scale-[1.02] transition-transform" style="font-size: clamp(8rem, 18vw, 16rem);" title="Click to add point or set serve">0</div>
+
+                <div class="w-full flex flex-col items-center mt-auto pt-4 gap-4">
+                    <div class="w-full flex items-center justify-between px-2">
+                        <div class="flex items-center">
+                            <span id="t1-serve-indicator" class="hidden items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-yellow-400 shadow-lg cursor-default" title="Currently Serving">
+                                <svg class="w-7 h-7 lg:w-8 lg:h-8 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="12" cy="12" r="10" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
+                                    <circle cx="12" cy="12" r="7" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2"/>
+                                    <circle cx="9" cy="9" r="1" fill="#1e293b"/><circle cx="15" cy="9" r="1" fill="#1e293b"/><circle cx="12" cy="12" r="1" fill="#1e293b"/><circle cx="9" cy="15" r="1" fill="#1e293b"/><circle cx="15" cy="15" r="1" fill="#1e293b"/>
+                                </svg>
+                            </span>
+                            <button id="t1-set-serve-btn" onclick="setServingTeam(1)" class="hidden items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-yellow-400 hover:bg-yellow-300 shadow-md transition-transform hover:scale-110 cursor-pointer" title="Set Serve to Team 1">
+                                <svg class="w-7 h-7 lg:w-8 lg:h-8 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="12" cy="12" r="10" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
+                                    <circle cx="12" cy="12" r="7" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2"/>
+                                    <circle cx="9" cy="9" r="1" fill="#1e293b"/><circle cx="15" cy="9" r="1" fill="#1e293b"/><circle cx="12" cy="12" r="1" fill="#1e293b"/><circle cx="9" cy="15" r="1" fill="#1e293b"/><circle cx="15" cy="15" r="1" fill="#1e293b"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div id="t1-manual-controls" class="flex gap-3 opacity-100 md:opacity-30 md:hover:opacity-100 transition-opacity">
+                            <button onclick="adjustScore(1, -1)" class="w-10 h-10 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full flex items-center justify-center text-2xl font-bold shadow-sm border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors pb-0.5 cursor-pointer">-</button>
+                            <button onclick="adjustScore(1, 1)" class="w-10 h-10 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full flex items-center justify-center text-2xl font-bold shadow-sm border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors pb-0.5 cursor-pointer">+</button>
+                        </div>
+
+                        <div class="bg-slate-200/80 dark:bg-slate-700/80 px-4 py-2 lg:px-5 lg:py-3 rounded-2xl border-2 border-slate-300 dark:border-slate-600 flex items-center shadow-md backdrop-blur-sm">
+                            <span id="t1-sets-won" class="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white text-fx leading-none">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team 2 Panel -->
+            <div id="team2-panel" class="flex-1 custom-themed-box bg-white/50 dark:bg-slate-850/50 backdrop-blur-md border-2 rounded-3xl p-6 md:p-8 flex flex-col items-center justify-between transition-all duration-300 inactive-team relative group order-2 min-h-[350px] md:min-h-[450px] shadow-xl">
+                <div class="team-name-glow flex items-center justify-center w-full mb-4">
+                    <h2 id="display-t2-name" contenteditable="true" spellcheck="false" onblur="handleInlineEdit('t2')" onkeydown="handleEnter(event)" title="Click to edit" class="text-4xl md:text-5xl lg:text-6xl font-black text-slate-800 dark:text-slate-100 text-center w-full tracking-tight break-words">Team 2</h2>
+                </div>
+
+                <div id="t2-score" onclick="handleScoreClick(2)" class="leading-none font-black my-auto text-slate-900 dark:text-white tracking-tighter text-fx cursor-pointer select-none hover:scale-[1.02] transition-transform" style="font-size: clamp(8rem, 18vw, 16rem);" title="Click to add point or set serve">0</div>
+
+                <div class="w-full flex flex-col items-center mt-auto pt-4 gap-4">
+                    <div class="w-full flex items-center justify-between px-2">
+                        <div class="bg-slate-200/80 dark:bg-slate-700/80 px-4 py-2 lg:px-5 lg:py-3 rounded-2xl border-2 border-slate-300 dark:border-slate-600 flex items-center shadow-md backdrop-blur-sm">
+                            <span id="t2-sets-won" class="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white text-fx leading-none">0</span>
+                        </div>
+
+                        <div id="t2-manual-controls" class="flex gap-3 opacity-100 md:opacity-30 md:hover:opacity-100 transition-opacity">
+                            <button onclick="adjustScore(2, -1)" class="w-10 h-10 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full flex items-center justify-center text-2xl font-bold shadow-sm border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors pb-0.5 cursor-pointer">-</button>
+                            <button onclick="adjustScore(2, 1)" class="w-10 h-10 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full flex items-center justify-center text-2xl font-bold shadow-sm border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors pb-0.5 cursor-pointer">+</button>
+                        </div>
+
+                        <div class="flex items-center">
+                            <span id="t2-serve-indicator" class="hidden items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-yellow-400 shadow-lg cursor-default" title="Currently Serving">
+                                <svg class="w-7 h-7 lg:w-8 lg:h-8 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="12" cy="12" r="10" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
+                                    <circle cx="12" cy="12" r="7" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2"/>
+                                    <circle cx="9" cy="9" r="1" fill="#1e293b"/><circle cx="15" cy="9" r="1" fill="#1e293b"/><circle cx="12" cy="12" r="1" fill="#1e293b"/><circle cx="9" cy="15" r="1" fill="#1e293b"/><circle cx="15" cy="15" r="1" fill="#1e293b"/>
+                                </svg>
+                            </span>
+                            <button id="t2-set-serve-btn" onclick="setServingTeam(2)" class="hidden items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-yellow-400 hover:bg-yellow-300 shadow-md transition-transform hover:scale-110 cursor-pointer" title="Set Serve to Team 2">
+                                <svg class="w-7 h-7 lg:w-8 lg:h-8 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="12" cy="12" r="10" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
+                                    <circle cx="12" cy="12" r="7" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2"/>
+                                    <circle cx="9" cy="9" r="1" fill="#1e293b"/><circle cx="15" cy="9" r="1" fill="#1e293b"/><circle cx="12" cy="12" r="1" fill="#1e293b"/><circle cx="9" cy="15" r="1" fill="#1e293b"/><circle cx="15" cy="15" r="1" fill="#1e293b"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Spectator Footer Info Bar -->
+        <div id="spectator-footer-info" class="hidden bg-slate-900/90 text-white py-3 px-8 border-t border-slate-700 flex items-center justify-between font-bold text-base md:text-lg backdrop-blur-md shadow-2xl">
+            <div id="spectator-game-x-out-of-3" class="tracking-widest uppercase text-amber-400 font-extrabold italic" style="font-family: 'Arial Black', sans-serif;">GAME <span class="text-xl md:text-2xl font-bold text-white">1</span> OF <span class="text-xl md:text-2xl font-bold text-white">3</span></div>
+            <div id="spectator-score-display" class="font-mono tracking-wider font-extrabold text-amber-400 italic" style="font-family: 'Arial Black', sans-serif;">SCORES: <span class="text-xl md:text-2xl font-bold text-white">0</span>-<span class="text-xl md:text-2xl font-bold text-white">0</span>-<span class="text-xl md:text-2xl font-bold text-white">2</span></div>
+        </div>
+
+        <!-- Floating Minimalist Control Dock with Keybadges -->
+        <div id="bottom-controls" class="bg-slate-100/80 dark:bg-slate-850/80 backdrop-blur-md p-4 md:p-5 border-t border-slate-200/80 dark:border-slate-800/80 transition-colors duration-300">
+            <div class="flex flex-col lg:flex-row items-stretch justify-between gap-4 md:gap-6 max-w-6xl mx-auto">
+
+                <!-- Team 1 Controls -->
+                <div class="flex flex-1 gap-2 order-2 lg:order-1">
+                    <div id="t1-timeout-btns" class="flex items-stretch gap-2 shrink-0"></div>
+                    <button onclick="handlePoint()" class="relative flex-1 bg-green-600 hover:bg-green-500 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white py-3.5 lg:py-4 rounded-2xl font-bold text-xl md:text-2xl transition-all shadow-lg shadow-green-600/20 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        Point
+                        <span id="badge-point" class="absolute top-2 right-3 text-[10px] font-mono bg-black/40 px-1.5 py-0.5 rounded text-slate-200 border border-white/20">Key</span>
+                    </button>
+                </div>
+
+                <!-- Center Actions Dock -->
+                <div class="flex items-center justify-center gap-3 shrink-0 order-1 lg:order-2 w-full lg:w-auto bg-white/60 dark:bg-slate-800/60 p-2 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-inner">
+
+                    <button onclick="undo()" id="undo-btn" disabled class="relative flex items-center justify-center w-12 h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-all opacity-50 cursor-not-allowed text-slate-400 shadow-sm" title="Undo Last Action">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                        </svg>
+                        <span id="badge-undo" class="absolute -top-1 -right-1 text-[9px] font-mono bg-slate-900 text-white px-1 rounded border border-slate-700">Key</span>
+                    </button>
+
+                    <div id="server-number-container" class="flex items-center justify-center gap-2">
+                        <div id="server-1-dot" onclick="setServerNumber(1)" class="relative cursor-pointer w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300 transition-all shadow-sm shrink-0" title="Switch to Server 1">
+                            1
+                            <span id="badge-server1" class="absolute -bottom-1 -right-1 text-[9px] font-mono bg-slate-900 text-white px-1 rounded border border-slate-700">Key</span>
+                        </div>
+                        <div id="server-2-dot" onclick="setServerNumber(2)" class="relative cursor-pointer w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold bg-blue-600 text-white hover:bg-blue-500 transition-all shadow-md shadow-blue-500/30 shrink-0" title="Switch to Server 2">
+                            2
+                            <span id="badge-server2" class="absolute -bottom-1 -right-1 text-[9px] font-mono bg-slate-900 text-white px-1 rounded border border-slate-700">Key</span>
+                        </div>
+                    </div>
+
+                    <button onclick="resetGame()" class="relative flex items-center justify-center w-12 h-12 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer shadow-sm" title="Reset Match Score">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span id="badge-reset" class="absolute -top-1 -right-1 text-[9px] font-mono bg-slate-900 text-white px-1 rounded border border-slate-700">Key</span>
+                    </button>
+
+                </div>
+
+                <!-- Team 2 Controls -->
+                <div class="flex flex-1 gap-2 order-3 lg:order-3">
+                    <button onclick="handleFault()" class="relative flex-1 bg-red-500 hover:bg-red-400 dark:bg-rose-600 dark:hover:bg-rose-500 text-white py-3.5 lg:py-4 rounded-2xl font-bold text-xl md:text-2xl transition-all shadow-lg shadow-red-500/20 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                        Fault
+                        <span id="badge-fault" class="absolute top-2 right-3 text-[10px] font-mono bg-black/40 px-1.5 py-0.5 rounded text-slate-200 border border-white/20">Key</span>
+                    </button>
+                    <div id="t2-timeout-btns" class="flex items-stretch gap-2 shrink-0"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Copyright Text -->
+    <div class="fixed bottom-2 right-4 md:bottom-3 md:right-5 text-[10px] md:text-xs text-slate-400 dark:text-slate-500 font-medium z-0">
+        &copy; 2026 Pydjian Pickleball Scoreboard. All rights reserved.
+    </div>
+
+    <!-- Settings Modal with Tabbed Interface -->
+    <div id="settings-modal" class="hidden fixed inset-0 bg-slate-900/40 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-opacity">
+        <div class="bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700 w-full max-w-5xl rounded-2xl shadow-2xl p-6 md:p-8 modal-enter-active max-h-[95vh] flex flex-col">
+
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Scoreboard Options</h2>
+                <button onclick="closeSettings()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 p-2 rounded-full transition-colors cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Tab Navigation Headers -->
+            <div class="flex border-b border-slate-200 dark:border-slate-700 mb-6 gap-6">
+                <button onclick="switchSettingsTab('general')" id="tab-btn-general" class="pb-3 font-bold text-sm border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 transition-colors cursor-pointer">General & Styling</button>
+                <button onclick="switchSettingsTab('keys')" id="tab-btn-keys" class="pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer">Keyboard Shortcuts</button>
+            </div>
+
+            <!-- Tab Content Area -->
+            <div class="overflow-y-auto flex-1 pr-1">
+
+                <!-- Tab 1: General & Styling -->
+                <div id="tab-content-general" class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
+                    <div class="space-y-4 md:space-y-5">
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-slate-300 uppercase tracking-wider border-b border-slate-200 dark:border-slate-700 pb-2">Game Rules</h3>
+
+                        <!-- Added Scoring Format Option -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Scoring Format</label>
+                            <select id="input-scoring-format" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="side-out">Side-Out Scoring (Default)</option>
+                                <option value="rally">Rally Scoring</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 md:gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Match Type</label>
+                                <select id="input-match-type" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                                    <option value="doubles">Doubles</option>
+                                    <option value="singles">Singles</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Points to Win</label>
+                                <select id="input-winning-score" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                                    <option value="11">11 Points</option>
+                                    <option value="15">15 Points</option>
+                                    <option value="21">21 Points</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Timeouts Allowed Per Team</label>
+                            <select id="input-max-timeouts" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="1">1 Timeout</option>
+                                <option value="2">2 Timeouts</option>
+                                <option value="3">3 Timeouts</option>
+                                <option value="4">4 Timeouts</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 md:p-4 rounded-xl border border-slate-200 dark:border-slate-700 mt-2">
+                            <label class="text-sm font-semibold text-slate-800 dark:text-slate-200 w-2/3">Auto-Switch Sides<br><span class="text-xs text-slate-500 dark:text-slate-400 font-normal">Serving team moves to left</span></label>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="input-auto-switch" class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 md:p-4 rounded-xl border border-slate-200 dark:border-slate-700 mt-2">
+                            <label class="text-sm font-semibold text-slate-800 dark:text-slate-200 w-2/3">Fullscreen at Startup<br><span class="text-xs text-slate-500 dark:text-slate-400 font-normal">Automatically trigger fullscreen on launch</span></label>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="input-fullscreen-startup" class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+
+                        <div class="pt-2">
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">App Theme Mode / Preset</label>
+                            <select id="input-theme" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="system">System Default</option>
+                                <option value="light">Light Mode</option>
+                                <option value="dark">Dark Mode</option>
+                                <option value="neon">High-Contrast Neon</option>
+                                <option value="retro-led">Classic Retro LED</option>
+                                <option value="espn">ESPN</option>
+                                <option value="nba">NBA</option>
+                                <option value="kantigo">Kantigo</option>
+                                <option value="noir">Noir</option>
+                                <option value="minimalist">Minimalist Monochrome</option>
+                                <option value="carbon">Carbon</option>
+                                <option value="vibrant">Vibrant Stadium</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 md:space-y-5">
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-slate-300 uppercase tracking-wider border-b border-slate-200 dark:border-slate-700 pb-2">Display & Styling</h3>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Tournament Name</label>
+                            <input type="text" id="input-tournament" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 md:gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Team 1 Name</label>
+                                <input type="text" id="input-t1" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Team 2 Name</label>
+                                <input type="text" id="input-t2" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Font Style</label>
+                            <select id="input-font" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="ui-sans-serif, system-ui, sans-serif">Modern (Sans-Serif)</option>
+                                <option value="'Trebuchet MS', sans-serif">Clean (Trebuchet)</option>
+                                <option value="'Arial Black', sans-serif">Athletic (Arial Black)</option>
+                                <option value="Impact, fantasy">Bold (Impact)</option>
+                                <option value="ui-serif, Georgia, serif">Classic (Serif)</option>
+                                <option value="ui-monospace, SFMono-Regular, monospace">Digital (Monospace)</option>
+                                <option value="'Courier New', Courier, monospace">Tech (Courier New)</option>
+                                <option value="'Comic Sans MS', cursive">Playful (Comic Sans)</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-900 p-3 md:p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <p class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-3 uppercase tracking-wide text-center">Custom Text Colors</p>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="flex flex-col items-center">
+                                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Header</label>
+                                    <input type="color" id="input-color-header" value="#3b82f6" class="w-10 h-10 bg-transparent border-0 rounded cursor-pointer p-0 shadow-sm">
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Team 1</label>
+                                    <input type="color" id="input-color-t1" value="#3b82f6" class="w-10 h-10 bg-transparent border-0 rounded cursor-pointer p-0 shadow-sm">
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Team 2</label>
+                                    <input type="color" id="input-color-t2" value="#3b82f6" class="w-10 h-10 bg-transparent border-0 rounded cursor-pointer p-0 shadow-sm">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 text-center">
+                            <a href="https://www.facebook.com/pydjian" target="_blank" class="text-xs text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 font-medium underline inline-flex items-center gap-1">
+                                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                                About Developer (Pydjian)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Keyboard Mapping -->
+                <div id="tab-content-keys" class="hidden space-y-4">
+                    <h3 class="text-sm font-bold text-slate-800 dark:text-slate-300 uppercase tracking-wider border-b border-slate-200 dark:border-slate-700 pb-2">Custom Keyboard Shortcuts</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Click an input box and press any key on your keyboard to assign it to that control function.</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Point Button</span>
+                            <input type="text" id="bind-point" readonly onclick="startKeyCapture('point')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="Space">
+                        </div>
+
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Fault Button</span>
+                            <input type="text" id="bind-fault" readonly onclick="startKeyCapture('fault')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="KeyF">
+                        </div>
+
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Team 1 Timeout</span>
+                            <input type="text" id="bind-timeout1" readonly onclick="startKeyCapture('timeout1')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="KeyQ">
+                        </div>
+
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Team 2 Timeout</span>
+                            <input type="text" id="bind-timeout2" readonly onclick="startKeyCapture('timeout2')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="KeyP">
+                        </div>
+
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Undo Action</span>
+                            <input type="text" id="bind-undo" readonly onclick="startKeyCapture('undo')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="KeyZ">
+                        </div>
+
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Reset Match</span>
+                            <input type="text" id="bind-reset" readonly onclick="startKeyCapture('reset')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="KeyR">
+                        </div>
+
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Server 1 Select</span>
+                            <input type="text" id="bind-server1" readonly onclick="startKeyCapture('server1')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="Digit1">
+                        </div>
+
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Server 2 Select</span>
+                            <input type="text" id="bind-server2" readonly onclick="startKeyCapture('server2')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="Digit2">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700 flex flex-col-reverse sm:flex-row justify-end gap-3 sm:gap-4">
+                <button onclick="closeSettings()" class="w-full sm:w-auto px-6 py-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg font-medium transition-colors text-center cursor-pointer">Cancel</button>
+                <button onclick="applySettings()" class="w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold shadow-md shadow-blue-500/20 transition-all active:scale-[0.98] text-center cursor-pointer">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Capture Modal Overlay -->
+    <div id="key-capture-modal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[250] flex flex-col items-center justify-center p-4 text-white">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl">
+            <h4 class="text-lg font-bold mb-2">Press Any Key</h4>
+            <p class="text-slate-400 text-xs mb-6">Press the keyboard key you want to assign to this action...</p>
+            <div id="capture-key-display" class="text-3xl font-mono text-amber-400 font-black animate-pulse mb-6">...</div>
+            <button onclick="cancelKeyCapture()" class="bg-slate-800 hover:bg-slate-700 text-white px-5 py-2 rounded-xl text-xs font-bold transition-all">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const isSpectator = urlParams.get('view') === 'spectator';
+
+        let state = {
+            team1Score: 0,
+            team2Score: 0,
+            team1SetsWon: 0,
+            team2SetsWon: 0,
+            servingTeam: 1, 
+            serverNumber: 2, 
+            gameOver: false,
+            matchOver: false,
+
+            maxTimeouts: 2,
+            t1TimeoutsUsed: 0,
+            t2TimeoutsUsed: 0,
+            timeoutActive: false,
+            timeoutTeam: null,
+            timeoutSecondsLeft: 60,
+            timeoutPaused: false,
+
+            scoringFormat: "side-out", // Added property: "side-out" or "rally"
+            matchType: "doubles", 
+            winningScore: 11,
+            autoSwitchSides: false,
+            fullscreenStartup: false,
+            theme: "system", 
+            tournamentName: "MATCH SCOREBOARD",
+            team1Name: "Team 1",
+            team2Name: "Team 2",
+            fontFamily: "ui-sans-serif, system-ui, sans-serif",
+
+            headerColor: "#3b82f6",
+            t1Color: "#3b82f6",
+            t2Color: "#3b82f6",
+
+            // Keyboard Bindings mapping
+            keyBindings: {
+                point: "Space",
+                fault: "KeyF",
+                timeout1: "KeyQ",
+                timeout2: "KeyP",
+                undo: "KeyZ",
+                reset: "KeyR",
+                server1: "Digit1",
+                server2: "Digit2"
+            }
+        };
+
+        const savedSettings = localStorage.getItem('pydjian_pb_state');
+        if (savedSettings) {
+            try {
+                const parsed = JSON.parse(savedSettings);
+                Object.assign(state, parsed);
+                if (!state.keyBindings.timeout1) state.keyBindings.timeout1 = "KeyQ";
+                if (!state.keyBindings.timeout2) state.keyBindings.timeout2 = "KeyP";
+                if (!state.scoringFormat) state.scoringFormat = "side-out";
+            } catch(e) {}
+        }
+
+        let stateHistory = [];
+
+        const t1ScoreEl = document.getElementById('t1-score');
+        const t2ScoreEl = document.getElementById('t2-score');
+        const t1SetsWonEl = document.getElementById('t1-sets-won');
+        const t2SetsWonEl = document.getElementById('t2-sets-won');
+        const t1Panel = document.getElementById('team1-panel');
+        const t2Panel = document.getElementById('team2-panel');
+        const t1ServeInd = document.getElementById('t1-serve-indicator');
+        const t2ServeInd = document.getElementById('t2-serve-indicator');
+        const t1SetServeBtn = document.getElementById('t1-set-serve-btn');
+        const t2SetServeBtn = document.getElementById('t2-set-serve-btn');
+        const s1Dot = document.getElementById('server-1-dot');
+        const s2Dot = document.getElementById('server-2-dot');
+        const serverNumberContainer = document.getElementById('server-number-container');
+        const announceDisplay = document.getElementById('announce-display');
+        const undoBtn = document.getElementById('undo-btn');
+        const pointAlertBadge = document.getElementById('point-alert-badge');
+
+        const displayTournamentName = document.getElementById('display-tournament-name');
+        const displayMatchType = document.getElementById('display-match-type');
+        const displayWinningScore = document.getElementById('display-winning-score');
+        const displayT1Name = document.getElementById('display-t1-name');
+        const displayT2Name = document.getElementById('display-t2-name');
+
+        const settingsModal = document.getElementById('settings-modal');
+        const inputScoringFormat = document.getElementById('input-scoring-format');
+        const inputMatchType = document.getElementById('input-match-type');
+        const inputWinningScore = document.getElementById('input-winning-score');
+        const inputMaxTimeouts = document.getElementById('input-max-timeouts');
+        const inputAutoSwitch = document.getElementById('input-auto-switch');
+        const inputFullscreenStartup = document.getElementById('input-fullscreen-startup');
+        const inputTheme = document.getElementById('input-theme');
+        const inputTournament = document.getElementById('input-tournament');
+        const inputT1 = document.getElementById('input-t1');
+        const inputT2 = document.getElementById('input-t2');
+        const inputFont = document.getElementById('input-font');
+        const inputColorHeader = document.getElementById('input-color-header');
+        const inputColorT1 = document.getElementById('input-color-t1');
+        const inputColorT2 = document.getElementById('input-color-t2');
+
+        let timeoutInterval = null;
+        const totalTimeoutSeconds = 60;
+        const circumference = 2 * Math.PI * 44;
+        let audioCtx = null;
+        let activeKeyCaptureAction = null;
+
+        function playTimeoutBuzzer() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+
+                osc1.type = 'sawtooth';
+                osc1.frequency.setValueAtTime(150, now);
+                osc2.type = 'square';
+                osc2.frequency.setValueAtTime(225, now);
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+                osc1.connect(gainNode);
+                osc2.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 1.2);
+                osc2.stop(now + 1.2);
+            } catch (e) {}
+        }
+
+        function syncState() {
+            if (!isSpectator) {
+                localStorage.setItem('pydjian_pb_state', JSON.stringify(state));
+            }
+        }
+
+        async function openSpectatorView() {
+            syncState(); 
+            const currentUrl = window.location.href.split('?')[0] + '?view=spectator';
+            try {
+                if ('getScreenDetails' in window) {
+                    const screenDetails = await window.getScreenDetails();
+                    const extScreen = screenDetails.screens.find(s => s !== screenDetails.currentScreen) || screenDetails.currentScreen;
+                    const features = `left=${extScreen.availLeft},top=${extScreen.availTop},width=${extScreen.availWidth},height=${extScreen.availHeight},popup=yes`;
+                    window.open(currentUrl, 'SpectatorView', features);
+                    return;
+                }
+            } catch (err) {}
+            window.open(currentUrl, 'SpectatorView', 'width=1280,height=720,popup=yes');
+        }
+
+        function toggleMainFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {});
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        function applyDOMSettings() {
+            applyThemeMode();
+            document.documentElement.style.setProperty('--primary-font', state.fontFamily);
+            displayTournamentName.style.color = state.headerColor;
+            displayT1Name.style.color = state.t1Color;
+            t1ScoreEl.style.color = state.t1Color;
+            displayT2Name.style.color = state.t2Color;
+            t2ScoreEl.style.color = state.t2Color;
+
+            displayTournamentName.innerText = state.tournamentName;
+            displayT1Name.innerText = state.team1Name;
+            displayT2Name.innerText = state.team2Name;
+            displayMatchType.innerText = `${state.matchType === 'doubles' ? 'Doubles' : 'Singles'} (${state.scoringFormat === 'rally' ? 'Rally' : 'Side-Out'})`;
+            displayWinningScore.innerText = `Game to ${state.winningScore}`;
+
+            updateKeyBadges();
+        }
+
+        function formatKeyName(code) {
+            if (!code) return "NONE";
+            if (code.startsWith('Key')) return code.replace('Key', '');
+            if (code.startsWith('Digit')) return code.replace('Digit', '');
+            if (code === 'Space') return 'SPACE';
+            return code;
+        }
+
+        function updateKeyBadges() {
+            const kb = state.keyBindings || {};
+            if (document.getElementById('badge-point')) document.getElementById('badge-point').innerText = formatKeyName(kb.point);
+            if (document.getElementById('badge-fault')) document.getElementById('badge-fault').innerText = formatKeyName(kb.fault);
+            if (document.getElementById('badge-timeout1')) document.getElementById('badge-timeout1').innerText = formatKeyName(kb.timeout1);
+            if (document.getElementById('badge-timeout2')) document.getElementById('badge-timeout2').innerText = formatKeyName(kb.timeout2);
+            if (document.getElementById('badge-undo')) document.getElementById('badge-undo').innerText = formatKeyName(kb.undo);
+            if (document.getElementById('badge-reset')) document.getElementById('badge-reset').innerText = formatKeyName(kb.reset);
+            if (document.getElementById('badge-server1')) document.getElementById('badge-server1').innerText = formatKeyName(kb.server1);
+            if (document.getElementById('badge-server2')) document.getElementById('badge-server2').innerText = formatKeyName(kb.server2);
+        }
+
+        if (isSpectator) {
+            document.getElementById('top-right-buttons').classList.add('hidden');
+            document.getElementById('bottom-controls').classList.add('hidden');
+            document.getElementById('t1-manual-controls').classList.add('hidden');
+            document.getElementById('t2-manual-controls').classList.add('hidden');
+
+            const timeoutControlsContainer = document.getElementById('timeout-controls-container');
+            if (timeoutControlsContainer) timeoutControlsContainer.classList.add('hidden');
+
+            const headerScoreContainer = document.getElementById('header-score-container');
+            if (headerScoreContainer) headerScoreContainer.classList.add('hidden');
+
+            const spectatorFooterInfo = document.getElementById('spectator-footer-info');
+            if (spectatorFooterInfo) {
+                spectatorFooterInfo.classList.remove('hidden');
+                spectatorFooterInfo.classList.add('flex');
+            }
+
+            const overlay = document.getElementById('fullscreen-overlay');
+            overlay.classList.remove('hidden');
+            overlay.addEventListener('click', () => {
+                if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+                overlay.classList.add('hidden');
+            });
+
+            t1ScoreEl.onclick = null;
+            t2ScoreEl.onclick = null;
+            t1ScoreEl.classList.remove('cursor-pointer', 'hover:scale-[1.02]');
+            t2ScoreEl.classList.remove('cursor-pointer', 'hover:scale-[1.02]');
+
+            displayTournamentName.removeAttribute('contenteditable');
+            displayT1Name.removeAttribute('contenteditable');
+            displayT2Name.removeAttribute('contenteditable');
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'pydjian_pb_state' && e.newValue) {
+                    const oldState = { ...state };
+                    state = JSON.parse(e.newValue);
+                    applyDOMSettings();
+                    updateUI();
+                    updateTimeoutModalUI();
+
+                    if (state.team1Score > oldState.team1Score) triggerScoreAnimation(t1ScoreEl);
+                    if (state.team2Score > oldState.team2Score) triggerScoreAnimation(t2ScoreEl);
+                    if (oldState.timeoutActive && !state.timeoutActive) playTimeoutBuzzer();
+                }
+            });
+
+            const savedState = localStorage.getItem('pydjian_pb_state');
+            if (savedState) {
+                state = JSON.parse(savedState);
+                applyDOMSettings();
+                updateTimeoutModalUI();
+            }
+        } else {
+            if (state.fullscreenStartup) {
+                window.addEventListener('load', () => {
+                    const startupOverlay = document.createElement('div');
+                    startupOverlay.id = 'startup-fullscreen-overlay';
+                    startupOverlay.className = 'fixed inset-0 bg-slate-900/90 z-[200] flex flex-col items-center justify-center cursor-pointer text-white text-2xl md:text-3xl font-bold backdrop-blur-sm transition-opacity text-center p-4';
+                    startupOverlay.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 md:h-20 md:w-20 mb-4 text-blue-500 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                        </svg>
+                        Click anywhere to launch Scoreboard
+                    `;
+                    document.body.appendChild(startupOverlay);
+                    startupOverlay.addEventListener('click', () => {
+                        if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+                        startupOverlay.remove();
+                    });
+                }, { once: true });
+            }
+        }
+
+        function applyThemeMode() {
+            const root = document.documentElement;
+            const body = document.body;
+            
+            body.className = body.className.replace(/\btheme-\S+/g, '').trim();
+            root.classList.remove('dark');
+
+            if (['neon', 'retro-led', 'espn', 'nba', 'kantigo', 'noir', 'minimalist', 'carbon', 'vibrant'].includes(state.theme)) {
+                body.classList.add(`theme-${state.theme}`);
+                if (['neon', 'retro-led', 'espn', 'noir', 'carbon'].includes(state.theme)) {
+                    root.classList.add('dark');
+                }
+            } else if (state.theme === 'dark' || (state.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                root.classList.add('dark');
+            }
+        }
+
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            if (state.theme === 'system') applyThemeMode();
+        });
+
+        function saveStateForUndo() {
+            if (isSpectator) return;
+            if (stateHistory.length > 50) stateHistory.shift();
+            stateHistory.push({
+                team1Score: state.team1Score,
+                team2Score: state.team2Score,
+                team1SetsWon: state.team1SetsWon,
+                team2SetsWon: state.team2SetsWon,
+                servingTeam: state.servingTeam,
+                serverNumber: state.serverNumber,
+                t1TimeoutsUsed: state.t1TimeoutsUsed,
+                t2TimeoutsUsed: state.t2TimeoutsUsed,
+                gameOver: state.gameOver,
+                matchOver: state.matchOver
+            });
+        }
+
+        function undo() {
+            if (isSpectator) return;
+            if (stateHistory.length > 0) {
+                const previousState = stateHistory.pop();
+                state.team1Score = previousState.team1Score;
+                state.team2Score = previousState.team2Score;
+                state.team1SetsWon = previousState.team1SetsWon;
+                state.team2SetsWon = previousState.team2SetsWon;
+                state.servingTeam = previousState.servingTeam;
+                state.serverNumber = previousState.serverNumber;
+                state.t1TimeoutsUsed = previousState.t1TimeoutsUsed;
+                state.t2TimeoutsUsed = previousState.t2TimeoutsUsed;
+                state.gameOver = previousState.gameOver;
+                state.matchOver = previousState.matchOver;
+                updateUI();
+            }
+        }
+
+        function handleEnter(e) {
+            if (isSpectator) return;
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                e.target.blur();
+            }
+        }
+
+        function handleInlineEdit(field) {
+            if (isSpectator) return;
+            if (field === 'tournament') {
+                state.tournamentName = displayTournamentName.innerText.trim() || "MATCH SCOREBOARD";
+                displayTournamentName.innerText = state.tournamentName; 
+            } else if (field === 't1') {
+                state.team1Name = displayT1Name.innerText.trim() || "Team 1";
+                displayT1Name.innerText = state.team1Name;
+            } else if (field === 't2') {
+                state.team2Name = displayT2Name.innerText.trim() || "Team 2";
+                displayT2Name.innerText = state.team2Name;
+            }
+            updateUI();
+        }
+
+        function switchSettingsTab(tabName) {
+            const genContent = document.getElementById('tab-content-general');
+            const keysContent = document.getElementById('tab-content-keys');
+            const genBtn = document.getElementById('tab-btn-general');
+            const keysBtn = document.getElementById('tab-btn-keys');
+
+            if (tabName === 'general') {
+                genContent.classList.remove('hidden');
+                keysContent.classList.add('hidden');
+                genBtn.className = "pb-3 font-bold text-sm border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 transition-colors cursor-pointer";
+                keysBtn.className = "pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer";
+            } else {
+                keysContent.classList.remove('hidden');
+                genContent.classList.add('hidden');
+                keysBtn.className = "pb-3 font-bold text-sm border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 transition-colors cursor-pointer";
+                genBtn.className = "pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer";
+
+                const kb = state.keyBindings || {};
+                document.getElementById('bind-point').value = formatKeyName(kb.point);
+                document.getElementById('bind-fault').value = formatKeyName(kb.fault);
+                document.getElementById('bind-timeout1').value = formatKeyName(kb.timeout1);
+                document.getElementById('bind-timeout2').value = formatKeyName(kb.timeout2);
+                document.getElementById('bind-undo').value = formatKeyName(kb.undo);
+                document.getElementById('bind-reset').value = formatKeyName(kb.reset);
+                document.getElementById('bind-server1').value = formatKeyName(kb.server1);
+                document.getElementById('bind-server2').value = formatKeyName(kb.server2);
+            }
+        }
+
+        function startKeyCapture(action) {
+            activeKeyCaptureAction = action;
+            const modal = document.getElementById('key-capture-modal');
+            const display = document.getElementById('capture-key-display');
+            display.innerText = "Press any key...";
+            modal.classList.remove('hidden');
+
+            window.addEventListener('keydown', handleKeyCaptureEvent, { once: true });
+        }
+
+        function handleKeyCaptureEvent(e) {
+            e.preventDefault();
+            if (activeKeyCaptureAction) {
+                state.keyBindings[activeKeyCaptureAction] = e.code;
+                switchSettingsTab('keys');
+            }
+            cancelKeyCapture();
+        }
+
+        function cancelKeyCapture() {
+            activeKeyCaptureAction = null;
+            document.getElementById('key-capture-modal').classList.add('hidden');
+            window.removeEventListener('keydown', handleKeyCaptureEvent);
+        }
+
+        function openSettings() {
+            if (isSpectator) return;
+            inputScoringFormat.value = state.scoringFormat || "side-out";
+            inputMatchType.value = state.matchType;
+            inputWinningScore.value = state.winningScore;
+            inputMaxTimeouts.value = state.maxTimeouts;
+            inputAutoSwitch.checked = state.autoSwitchSides;
+            inputFullscreenStartup.checked = state.fullscreenStartup;
+            inputTheme.value = state.theme;
+            inputTournament.value = state.tournamentName;
+            inputT1.value = state.team1Name;
+            inputT2.value = state.team2Name;
+            inputFont.value = state.fontFamily;
+            inputColorHeader.value = state.headerColor;
+            inputColorT1.value = state.t1Color;
+            inputColorT2.value = state.t2Color;
+
+            switchSettingsTab('general');
+            settingsModal.classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            if (isSpectator) return;
+            settingsModal.classList.add('hidden');
+        }
+
+        function applySettings() {
+            if (isSpectator) return;
+            const oldMatchType = state.matchType;
+
+            state.scoringFormat = inputScoringFormat.value;
+            state.matchType = inputMatchType.value;
+            state.winningScore = parseInt(inputWinningScore.value, 10);
+            state.maxTimeouts = parseInt(inputMaxTimeouts.value, 10);
+            state.autoSwitchSides = inputAutoSwitch.checked;
+            state.fullscreenStartup = inputFullscreenStartup.checked;
+            state.theme = inputTheme.value;
+            state.tournamentName = inputTournament.value || "MATCH SCOREBOARD";
+            state.team1Name = inputT1.value || "Team 1";
+            state.team2Name = inputT2.value || "Team 2";
+            state.fontFamily = inputFont.value;
+            state.headerColor = inputColorHeader.value;
+            state.t1Color = inputColorT1.value;
+            state.t2Color = inputColorT2.value;
+
+            applyDOMSettings();
+
+            if (oldMatchType === 'singles' && state.matchType === 'doubles' && state.team1Score === 0 && state.team2Score === 0) {
+                saveStateForUndo();
+                state.serverNumber = 2;
+            } else if (oldMatchType === 'singles' && state.matchType === 'doubles') {
+                saveStateForUndo();
+                state.serverNumber = 1;
+            }
+
+            checkWinCondition();
+            closeSettings();
+            updateUI(); 
+        }
+
+        function renderTimeoutButtons() {
+            const t1Container = document.getElementById('t1-timeout-btns');
+            const t2Container = document.getElementById('t2-timeout-btns');
+            if (!t1Container || !t2Container) return;
+
+            t1Container.innerHTML = '';
+            t2Container.innerHTML = '';
+            const max = state.maxTimeouts || 2;
+            const kb = state.keyBindings || {};
+
+            const t1Remaining = max - state.t1TimeoutsUsed;
+            const t1Used = t1Remaining <= 0;
+            const t1Btn = document.createElement('button');
+            t1Btn.type = 'button';
+            t1Btn.disabled = t1Used || isSpectator;
+            t1Btn.onclick = () => triggerTimeout(1);
+            t1Btn.className = t1Used 
+                ? "relative bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 border border-slate-300 dark:border-slate-700 px-3 py-2 rounded-2xl text-[10px] md:text-xs font-extrabold flex flex-col items-center justify-center cursor-not-allowed opacity-50 h-full min-w-[65px]"
+                : "relative bg-amber-500 hover:bg-amber-400 text-white border border-amber-600 px-3 py-2 rounded-2xl text-[10px] md:text-xs font-extrabold flex flex-col items-center justify-center transition-all shadow-md active:scale-95 h-full min-w-[65px] cursor-pointer";
+            t1Btn.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="whitespace-nowrap">${t1Remaining} Left</span>
+                <span class="absolute top-1 right-1 text-[8px] font-mono bg-black/40 px-1 py-0.5 rounded text-amber-200 border border-white/20">${formatKeyName(kb.timeout1)}</span>`;
+            t1Container.appendChild(t1Btn);
+
+            const t2Remaining = max - state.t2TimeoutsUsed;
+            const t2Used = t2Remaining <= 0;
+            const t2Btn = document.createElement('button');
+            t2Btn.type = 'button';
+            t2Btn.disabled = t2Used || isSpectator;
+            t2Btn.onclick = () => triggerTimeout(2);
+            t2Btn.className = t2Used 
+                ? "relative bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 border border-slate-300 dark:border-slate-700 px-3 py-2 rounded-2xl text-[10px] md:text-xs font-extrabold flex flex-col items-center justify-center cursor-not-allowed opacity-50 h-full min-w-[65px]"
+                : "relative bg-amber-500 hover:bg-amber-400 text-white border border-amber-600 px-3 py-2 rounded-2xl text-[10px] md:text-xs font-extrabold flex flex-col items-center justify-center transition-all shadow-md active:scale-95 h-full min-w-[65px] cursor-pointer";
+            t2Btn.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="whitespace-nowrap">${t2Remaining} Left</span>
+                <span class="absolute top-1 right-1 text-[8px] font-mono bg-black/40 px-1 py-0.5 rounded text-amber-200 border border-white/20">${formatKeyName(kb.timeout2)}</span>`;
+            t2Container.appendChild(t2Btn);
+        }
+
+        function triggerTimeout(team) {
+            if (isSpectator || state.gameOver || state.matchOver) return;
+            saveStateForUndo();
+
+            if (team === 1) {
+                if (state.t1TimeoutsUsed < state.maxTimeouts) state.t1TimeoutsUsed++;
+            } else {
+                if (state.t2TimeoutsUsed < state.maxTimeouts) state.t2TimeoutsUsed++;
+            }
+
+            state.timeoutActive = true;
+            state.timeoutTeam = team;
+            state.timeoutSecondsLeft = 60;
+            state.timeoutPaused = false;
+
+            startTimeoutInterval();
+            updateTimeoutModalUI();
+            syncState();
+            updateUI();
+        }
+
+        function updateProgressRing() {
+            const progressCircle = document.getElementById('timeout-progress-circle');
+            if (!progressCircle) return;
+            const progress = state.timeoutSecondsLeft / totalTimeoutSeconds;
+            progressCircle.style.strokeDashoffset = circumference * (1 - progress);
+        }
+
+        function updateTimeoutModalUI() {
+            const modal = document.getElementById('timeout-modal');
+            const teamTitle = document.getElementById('timeout-team-title');
+            const countdownEl = document.getElementById('timeout-countdown');
+            const pauseBtn = document.getElementById('timeout-pause-btn');
+
+            if (!state.timeoutActive) {
+                modal.classList.add('hidden');
+                return;
+            }
+
+            teamTitle.innerText = state.timeoutTeam === 1 ? state.team1Name : state.team2Name;
+            const sec = state.timeoutSecondsLeft;
+            countdownEl.innerText = sec < 10 ? `0${sec}` : sec;
+            pauseBtn.innerText = state.timeoutPaused ? "Resume" : "Pause";
+            updateProgressRing();
+            modal.classList.remove('hidden');
+        }
+
+        function startTimeoutInterval() {
+            if (timeoutInterval) clearInterval(timeoutInterval);
+            timeoutInterval = setInterval(() => {
+                if (!isSpectator && state.timeoutActive && !state.timeoutPaused) {
+                    state.timeoutSecondsLeft--;
+                    if (state.timeoutSecondsLeft <= 0) {
+                        state.timeoutSecondsLeft = 0;
+                        clearInterval(timeoutInterval);
+                        closeTimeoutModal();
+                        playTimeoutBuzzer();
+                        return;
+                    }
+                    updateTimeoutModalUI();
+                    syncState();
+                }
+            }, 1000);
+        }
+
+        function toggleTimeoutPause() {
+            if (isSpectator) return;
+            state.timeoutPaused = !state.timeoutPaused;
+            updateTimeoutModalUI();
+            syncState();
+        }
+
+        function closeTimeoutModal() {
+            if (timeoutInterval) clearInterval(timeoutInterval);
+            state.timeoutActive = false;
+            state.timeoutTeam = null;
+            state.timeoutPaused = false;
+            document.getElementById('timeout-modal').classList.add('hidden');
+            syncState();
+        }
+
+        function updateUI() {
+            t1ScoreEl.innerText = state.team1Score;
+            t2ScoreEl.innerText = state.team2Score;
+            t1SetsWonEl.innerText = state.team1SetsWon;
+            t2SetsWonEl.innerText = state.team2SetsWon;
+
+            renderTimeoutButtons();
+
+            if (state.matchType === 'singles' || state.scoringFormat === 'rally') {
+                serverNumberContainer.classList.add('hidden');
+            } else {
+                serverNumberContainer.classList.remove('hidden');
+            }
+
+            if (!isSpectator) {
+                if (stateHistory.length > 0) {
+                    undoBtn.disabled = false;
+                    undoBtn.classList.remove('opacity-50', 'cursor-not-allowed', 'text-slate-400', 'shadow-sm');
+                    undoBtn.classList.add('hover:bg-slate-100', 'dark:hover:bg-slate-700', 'text-slate-800', 'dark:text-white', 'cursor-pointer', 'shadow');
+                } else {
+                    undoBtn.disabled = true;
+                    undoBtn.classList.remove('hover:bg-slate-100', 'dark:hover:bg-slate-700', 'text-slate-800', 'dark:text-white', 'cursor-pointer', 'shadow');
+                    undoBtn.classList.add('opacity-50', 'cursor-not-allowed', 'text-slate-400', 'shadow-sm');
+                }
+            }
+
+            if (state.autoSwitchSides) {
+                if (state.servingTeam === 1) {
+                    t1Panel.classList.remove('order-2'); t1Panel.classList.add('order-1');
+                    t2Panel.classList.remove('order-1'); t2Panel.classList.add('order-2');
+                } else {
+                    t1Panel.classList.remove('order-1'); t1Panel.classList.add('order-2');
+                    t2Panel.classList.remove('order-2'); t2Panel.classList.add('order-1');
+                }
+            } else {
+                t1Panel.classList.remove('order-2'); t1Panel.classList.add('order-1');
+                t2Panel.classList.remove('order-1'); t2Panel.classList.add('order-2');
+            }
+
+            if (state.matchOver) {
+                if (state.team1SetsWon > state.team2SetsWon) {
+                    t1Panel.classList.add('match-winner-animation');
+                    t2Panel.classList.remove('match-winner-animation');
+                    t1Panel.classList.remove('inactive-team');
+                    t2Panel.classList.add('inactive-team');
+                } else {
+                    t2Panel.classList.add('match-winner-animation');
+                    t1Panel.classList.remove('match-winner-animation');
+                    t2Panel.classList.remove('inactive-team');
+                    t1Panel.classList.add('inactive-team');
+                }
+            } else {
+                t1Panel.classList.remove('match-winner-animation');
+                t2Panel.classList.remove('match-winner-animation');
+
+                if (state.servingTeam === 1) {
+                    t1Panel.classList.add('active-serving-team'); t1Panel.classList.remove('inactive-team');
+                    t2Panel.classList.add('inactive-team'); t2Panel.classList.remove('active-serving-team');
+                } else {
+                    t2Panel.classList.add('active-serving-team'); t2Panel.classList.remove('inactive-team');
+                    t1Panel.classList.add('inactive-team'); t1Panel.classList.remove('active-serving-team');
+                }
+            }
+
+            if (state.servingTeam === 1) {
+                t1ServeInd.classList.remove('hidden'); t1ServeInd.classList.add('flex');
+                t1SetServeBtn.classList.add('hidden'); t1SetServeBtn.classList.remove('flex');
+            } else {
+                t1ServeInd.classList.add('hidden'); t1ServeInd.classList.remove('flex');
+                if (!isSpectator) { t1SetServeBtn.classList.remove('hidden'); t1SetServeBtn.classList.add('flex'); }
+                else { t1SetServeBtn.classList.add('hidden'); }
+            }
+
+            if (state.servingTeam === 2) {
+                t2ServeInd.classList.remove('hidden'); t2ServeInd.classList.add('flex');
+                t2SetServeBtn.classList.add('hidden'); t2SetServeBtn.classList.remove('flex');
+            } else {
+                t2ServeInd.classList.add('hidden'); t2ServeInd.classList.remove('flex');
+                if (!isSpectator) { t2SetServeBtn.classList.remove('hidden'); t2SetServeBtn.classList.add('flex'); }
+                else { t2SetServeBtn.classList.add('hidden'); }
+            }
+
+            const activeDotClass = "cursor-pointer w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold bg-blue-600 text-white hover:bg-blue-500 transition-all shadow-md shadow-blue-500/30 shrink-0 relative";
+            const inactiveDotClass = "cursor-pointer w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300 transition-all shadow-sm shrink-0 relative";
+
+            if (state.serverNumber === 1) {
+                s1Dot.className = activeDotClass; s2Dot.className = inactiveDotClass;
+            } else {
+                s1Dot.className = inactiveDotClass; s2Dot.className = activeDotClass;
+            }
+
+            const serveScore = state.servingTeam === 1 ? state.team1Score : state.team2Score;
+            const receiveScore = state.servingTeam === 1 ? state.team2Score : state.team1Score;
+
+            const winTarget = state.winningScore;
+            if (!state.matchOver && !state.gameOver && (state.team1Score >= winTarget - 1 || state.team2Score >= winTarget - 1)) {
+                pointAlertBadge.classList.remove('hidden');
+                if ((state.team1SetsWon >= 1 && state.team1Score >= winTarget - 1) || (state.team2SetsWon >= 1 && state.team2Score >= winTarget - 1)) {
+                    pointAlertBadge.innerText = "MATCH POINT";
+                } else {
+                    pointAlertBadge.innerText = "SET POINT";
+                }
+            } else {
+                pointAlertBadge.classList.add('hidden');
+            }
+
+            const currentGameNum = Math.min(3, state.team1SetsWon + state.team2SetsWon + 1);
+
+            if (isSpectator) {
+                const specGameEl = document.getElementById('spectator-game-x-out-of-3');
+                const specScoreEl = document.getElementById('spectator-score-display');
+                if (specGameEl) {
+                    specGameEl.innerHTML = `GAME <span class="text-xl md:text-2xl font-bold text-white">${currentGameNum}</span> OF <span class="text-xl md:text-2xl font-bold text-white">3</span>`;
+                }
+                if (specScoreEl) {
+                    const formatScoreVal = (val) => String(val).padStart(2, '0');
+                    if (state.matchType === 'singles' || state.scoringFormat === 'rally') {
+                        specScoreEl.innerHTML = `SCORES: <span class="text-xl md:text-2xl font-bold text-white">${formatScoreVal(state.team1Score)}</span>-<span class="text-xl md:text-2xl font-bold text-white">${formatScoreVal(state.team2Score)}</span>`;
+                    } else {
+                        specScoreEl.innerHTML = `SCORES: <span class="text-xl md:text-2xl font-bold text-white">${formatScoreVal(serveScore)}</span>-<span class="text-xl md:text-2xl font-bold text-white">${formatScoreVal(receiveScore)}</span>-<span class="text-xl md:text-2xl font-bold text-white">${formatScoreVal(state.serverNumber)}</span>`;
+                    }
+                }
+            }
+
+            if (state.matchOver) {
+                const winningTeamName = state.team1SetsWon > state.team2SetsWon ? state.team1Name : state.team2Name;
+                announceDisplay.innerText = `MATCH OVER - ${winningTeamName.toUpperCase()} WINS THE MATCH!`;
+                announceDisplay.classList.replace('text-blue-600', 'text-green-600');
+                announceDisplay.classList.replace('dark:text-blue-400', 'dark:text-emerald-400');
+            } else if (state.gameOver) {
+                const winningSetName = state.team1Score > state.team2Score ? state.team1Name : state.team2Name;
+                announceDisplay.innerText = `SET OVER - ${winningSetName.toUpperCase()} WINS SET${isSpectator ? '' : ' (Click Point or Score to start next set)'}`;
+                announceDisplay.classList.replace('text-blue-600', 'text-amber-600');
+                announceDisplay.classList.replace('dark:text-blue-400', 'dark:text-amber-400');
+            } else {
+                if (state.scoringFormat === 'rally') {
+                    announceDisplay.innerText = `Score: ${state.team1Score} - ${state.team2Score} (${state.servingTeam === 1 ? state.team1Name : state.team2Name} Serving)`;
+                } else {
+                    if (state.matchType === 'singles') {
+                        announceDisplay.innerText = `Score: ${serveScore} - ${receiveScore}`;
+                    } else {
+                        announceDisplay.innerText = `Score: ${serveScore} - ${receiveScore} - ${state.serverNumber}`;
+                    }
+                }
+                announceDisplay.classList.replace('text-green-600', 'text-blue-600');
+                announceDisplay.classList.replace('text-amber-600', 'text-blue-600');
+                announceDisplay.classList.replace('dark:text-emerald-400', 'dark:text-blue-400');
+                announceDisplay.classList.replace('dark:text-amber-400', 'dark:text-blue-400');
+            }
+
+            syncState();
+        }
+
+        function checkWinCondition() {
+            const winTarget = state.winningScore;
+            if (!state.gameOver && !state.matchOver) {
+                if (state.team1Score >= winTarget && (state.team1Score - state.team2Score) >= 2) {
+                    state.gameOver = true; state.team1SetsWon++;
+                } else if (state.team2Score >= winTarget && (state.team2Score - state.team1Score) >= 2) {
+                    state.gameOver = true; state.team2SetsWon++;
+                }
+            }
+            if (state.team1SetsWon >= 2 || state.team2SetsWon >= 2) {
+                state.matchOver = true; state.gameOver = true;
+            }
+        }
+
+        function triggerScoreAnimation(el) {
+            el.classList.add('score-animate');
+            setTimeout(() => el.classList.remove('score-animate'), 300);
+        }
+
+        function handlePoint() {
+            if (isSpectator || state.matchOver) return;
+
+            if (state.gameOver && !state.matchOver) {
+                saveStateForUndo();
+                state.team1Score = 0; state.team2Score = 0;
+                state.t1TimeoutsUsed = 0; state.t2TimeoutsUsed = 0;
+                state.gameOver = false;
+                updateUI();
+                return;
+            }
+
+            saveStateForUndo();
+            if (state.scoringFormat === 'rally') {
+                // In rally scoring, the serving team wins the point and keeps/wins the serve. If receiving team won the point, they win the point and take over the serve.
+                if (state.servingTeam === 1) {
+                    state.team1Score++;
+                    triggerScoreAnimation(t1ScoreEl);
+                } else {
+                    state.team2Score++;
+                    triggerScoreAnimation(t2ScoreEl);
+                }
+            } else {
+                // Side-out scoring (Traditional)
+                if (state.servingTeam === 1) {
+                    state.team1Score++;
+                    triggerScoreAnimation(t1ScoreEl);
+                } else {
+                    state.team2Score++;
+                    triggerScoreAnimation(t2ScoreEl);
+                }
+            }
+            checkWinCondition();
+            updateUI();
+        }
+
+        function handleScoreClick(team) {
+            if (isSpectator || state.matchOver) return;
+
+            if (state.gameOver && !state.matchOver) {
+                saveStateForUndo();
+                state.team1Score = 0; state.team2Score = 0;
+                state.t1TimeoutsUsed = 0; state.t2TimeoutsUsed = 0;
+                state.gameOver = false;
+                updateUI();
+                return;
+            }
+
+            if (state.scoringFormat === 'rally') {
+                saveStateForUndo();
+                if (team === 1) {
+                    state.team1Score++;
+                    triggerScoreAnimation(t1ScoreEl);
+                } else {
+                    state.team2Score++;
+                    triggerScoreAnimation(t2ScoreEl);
+                }
+                state.servingTeam = team; // Serving team changes/stays to the team that won the rally
+                checkWinCondition();
+                updateUI();
+            } else {
+                // Side-out scoring logic
+                if (state.servingTeam === team) {
+                    saveStateForUndo();
+                    if (team === 1) {
+                        state.team1Score++;
+                        triggerScoreAnimation(t1ScoreEl);
+                    } else {
+                        state.team2Score++;
+                        triggerScoreAnimation(t2ScoreEl);
+                    }
+                    checkWinCondition();
+                    updateUI();
+                } else {
+                    saveStateForUndo();
+                    if (state.matchType === 'singles') {
+                        state.servingTeam = team;
+                    } else {
+                        if (state.serverNumber === 1) {
+                            state.serverNumber = 2;
+                        } else {
+                            state.servingTeam = team;
+                            state.serverNumber = 1; 
+                        }
+                    }
+                    updateUI();
+                }
+            }
+        }
+
+        function handleFault() {
+            if (isSpectator || state.gameOver || state.matchOver) return;
+            saveStateForUndo();
+
+            if (state.scoringFormat === 'rally') {
+                // In rally scoring, a fault against the serving team gives a point and serve to the opposing team
+                state.servingTeam = state.servingTeam === 1 ? 2 : 1;
+                if (state.servingTeam === 1) {
+                    state.team1Score++;
+                    triggerScoreAnimation(t1ScoreEl);
+                } else {
+                    state.team2Score++;
+                    triggerScoreAnimation(t2ScoreEl);
+                }
+                checkWinCondition();
+            } else {
+                // Side-out scoring fault logic
+                if (state.matchType === 'singles') {
+                    state.servingTeam = state.servingTeam === 1 ? 2 : 1;
+                } else {
+                    if (state.serverNumber === 1) {
+                        state.serverNumber = 2;
+                    } else {
+                        state.servingTeam = state.servingTeam === 1 ? 2 : 1;
+                        state.serverNumber = 1; 
+                    }
+                }
+            }
+            updateUI();
+        }
+
+        function adjustScore(team, delta) {
+            if (isSpectator || state.matchOver) return;
+            saveStateForUndo();
+            if (team === 1) {
+                state.team1Score = Math.max(0, state.team1Score + delta);
+                triggerScoreAnimation(t1ScoreEl);
+            } else {
+                state.team2Score = Math.max(0, state.team2Score + delta);
+                triggerScoreAnimation(t2ScoreEl);
+            }
+            checkWinCondition();
+            updateUI();
+        }
+
+        function setServerNumber(num) {
+            if (isSpectator || state.matchType === 'singles' || state.scoringFormat === 'rally') return;
+            saveStateForUndo();
+            state.serverNumber = num;
+            updateUI();
+        }
+
+        function setServingTeam(team) {
+            if (isSpectator) return;
+            saveStateForUndo();
+            state.servingTeam = team;
+            if (state.matchType === 'doubles' && state.scoringFormat === 'side-out' && (state.team1Score > 0 || state.team2Score > 0)) {
+                state.serverNumber = 1; 
+            }
+            updateUI();
+        }
+
+        function resetGame() {
+            if (isSpectator) return;
+            if (confirm("Are you sure you want to reset the match score?")) {
+                saveStateForUndo();
+                state.team1Score = 0; state.team2Score = 0;
+                state.team1SetsWon = 0; state.team2SetsWon = 0;
+                state.t1TimeoutsUsed = 0; state.t2TimeoutsUsed = 0;
+                state.servingTeam = 1;
+                state.serverNumber = state.matchType === 'doubles' ? 2 : 1;
+                state.gameOver = false; state.matchOver = false;
+                updateUI();
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (isSpectator || activeKeyCaptureAction) return;
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.getAttribute('contenteditable') === 'true') {
+                return;
+            }
+
+            const kb = state.keyBindings || {};
+            if (e.code === kb.point) {
+                e.preventDefault();
+                handlePoint();
+            } else if (e.code === kb.fault) {
+                e.preventDefault();
+                handleFault();
+            } else if (e.code === kb.timeout1) {
+                e.preventDefault();
+                if (state.t1TimeoutsUsed < state.maxTimeouts && !state.timeoutActive) triggerTimeout(1);
+            } else if (e.code === kb.timeout2) {
+                e.preventDefault();
+                if (state.t2TimeoutsUsed < state.maxTimeouts && !state.timeoutActive) triggerTimeout(2);
+            } else if (e.code === kb.undo) {
+                e.preventDefault();
+                undo();
+            } else if (e.code === kb.reset) {
+                e.preventDefault();
+                resetGame();
+            } else if (e.code === kb.server1 && state.matchType === 'doubles' && state.scoringFormat === 'side-out') {
+                e.preventDefault();
+                setServerNumber(1);
+            } else if (e.code === kb.server2 && state.matchType === 'doubles' && state.scoringFormat === 'side-out') {
+                e.preventDefault();
+                setServerNumber(2);
+            }
+        });
+
+        applyThemeMode();
+        applyDOMSettings();
+        updateUI();
+        if (state.timeoutActive) startTimeoutInterval();
+    </script>
+</body>
+</html>
