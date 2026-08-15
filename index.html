@@ -1,16 +1,23 @@
+<--pydjianPH-->
+    
+
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pydjian Pickleball Scoreboard</title>
+    <title>PYDJIAN™ PICKLEBALL SCOREBOARD</title>
 
-    <!-- Tab Bar Favicon (Self-contained SVG) -->
+    <!-- Tab Bar Favicon -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='6' y='3' width='10' height='13' rx='5' ry='5' fill='%232563eb' fill-opacity='0.2' /><rect x='6' y='3' width='10' height='13' rx='5' ry='5' /><path d='M11 16v5a1 1 0 0 0 2 0v-5' /><circle cx='18' cy='8' r='2.5' fill='%232563eb' /></svg>">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Tailwind Configuration for Dark Mode -->
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.cdnfonts.com/css/ds-digital" rel="stylesheet">
+
+    <!-- Tailwind Configuration -->
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -48,8 +55,8 @@
         body.theme-nba { background-color: #1d3557; color: #f1faee; }
         body.theme-nba .custom-themed-box { background: #457b9d; border-color: #1d3557; }
 
-        body.theme-kantigo { background-color: #2b2d42; color: #edf2f4; }
-        body.theme-kantigo .custom-themed-box { background: #8d99ae; border-color: #d90429; }
+        body.theme-pydjian { background-color: #2b2d42; color: #edf2f4; }
+        body.theme-pydjian .custom-themed-box { background: #8d99ae; border-color: #d90429; }
 
         body.theme-noir { background-color: #000000; color: #ffffff; }
         body.theme-noir .custom-themed-box { background: #111111; border-color: #333333; }
@@ -62,7 +69,6 @@
 
         body.theme-vibrant { background-color: #3a0ca3; color: #4cc9f0; }
         body.theme-vibrant .custom-themed-box { background: #480ca8; border-color: #f72585; }
-        /* -------------------------- */
 
         .active-serving-team {
             border-color: #3b82f6 !important;
@@ -84,7 +90,7 @@
             animation: scorePulse 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* Subtle & Elegant Match Winner Glow & Pulse Animation */
+        /* Match Winner Glow Animation */
         @keyframes matchWinnerGlow {
             0%, 100% {
                 transform: scale(1);
@@ -104,7 +110,6 @@
         }
 
         /* Modal Animation */
-        .modal-enter { opacity: 0; transform: scale(0.95); }
         .modal-enter-active {
             opacity: 1; transform: scale(1);
             transition: opacity 200ms ease-out, transform 200ms ease-out;
@@ -143,8 +148,8 @@
 
         /* Glowing Background Effect for Team Names */
         .team-name-glow {
-            padding: 0.75rem 1.5rem;
-            border-radius: 1.25rem;
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
             background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, rgba(255, 255, 255, 0.8) 100%);
             box-shadow: 0 0 25px rgba(59, 130, 246, 0.3), inset 0 0 12px rgba(59, 130, 246, 0.15);
             backdrop-filter: blur(8px);
@@ -156,7 +161,33 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4 md:p-6 lg:p-8 relative bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-50 overflow-x-hidden">
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 md:p-6 lg:p-8 relative bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-50 overflow-x-hidden">
+
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="fixed inset-0 bg-slate-950 z-[300] flex flex-col items-center justify-center text-white transition-all duration-700 p-4">
+        <div class="relative flex flex-col items-center text-center max-w-md w-full p-8 rounded-3xl bg-slate-900/80 border border-slate-800 shadow-2xl backdrop-blur-xl">
+            <div class="absolute -top-16 -left-16 w-36 h-36 bg-blue-600/20 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-16 -right-16 w-36 h-36 bg-indigo-600/20 rounded-full blur-3xl"></div>
+
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center mb-6 shadow-xl shadow-blue-500/30 animate-bounce">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+
+            <h1 class="text-2xl md:text-3xl font-black tracking-tight mb-2 text-fx">PYDJIAN™ SCOREBOARDS</h1>
+            <p class="text-xs md:text-sm text-slate-400 font-medium tracking-widest uppercase mb-6">Professional Scoreboard System</p>
+
+            <div class="w-full bg-slate-800 rounded-full h-2 mb-6 overflow-hidden border border-slate-700">
+                <div id="splash-progress-bar" class="bg-gradient-to-r from-blue-500 to-indigo-500 h-full w-0 transition-all duration-1000 ease-out"></div>
+            </div>
+
+            <button onclick="dismissSplashScreen()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-600/30 text-sm cursor-pointer">
+                Launch Scoreboard
+            </button>
+        </div>
+    </div>
 
     <!-- Spectator Fullscreen Overlay (Hidden by Default) -->
     <div id="fullscreen-overlay" class="hidden fixed inset-0 bg-slate-900/95 z-[100] flex flex-col items-center justify-center cursor-pointer text-white text-3xl md:text-4xl font-bold backdrop-blur-sm transition-opacity text-center p-4">
@@ -168,50 +199,50 @@
 
     <!-- Timeout Countdown Overlay -->
     <div id="timeout-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[150] flex flex-col items-center justify-center p-4 md:p-6 text-white transition-all">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-10 md:p-16 max-w-2xl w-full text-center shadow-2xl flex flex-col items-center relative overflow-hidden">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-8 md:p-16 max-w-2xl w-full text-center shadow-2xl flex flex-col items-center relative overflow-hidden">
             <div class="absolute -top-12 -left-12 w-32 h-32 bg-amber-500/20 rounded-full blur-2xl"></div>
             <div class="absolute -bottom-12 -right-12 w-32 h-32 bg-blue-500/20 rounded-full blur-2xl"></div>
 
             <span class="text-sm md:text-base font-black uppercase tracking-widest text-white bg-gradient-to-r from-amber-500 to-orange-600 border-2 border-amber-300 px-6 py-2 rounded-full mb-4 shadow-lg shadow-amber-500/30 whitespace-nowrap inline-block">Official Timeout</span>
 
-            <h3 id="timeout-team-title" class="text-3xl md:text-5xl font-extrabold mb-1 text-white">Team 1</h3>
-            <p class="text-slate-400 text-sm md:text-base mb-6">60 Seconds Time-Out in Progress</p>
+            <h3 id="timeout-team-title" class="text-2xl md:text-5xl font-extrabold mb-1 text-white">Team 1</h3>
+            <p class="text-slate-400 text-xs md:text-base mb-4">60 Seconds Time-Out in Progress</p>
 
-            <div class="relative flex items-center justify-center w-48 h-48 md:w-60 md:h-60 rounded-full bg-slate-800/60 mb-8 shadow-inner">
+            <div class="relative flex items-center justify-center w-36 h-36 md:w-60 md:h-60 rounded-full bg-slate-800/60 mb-6 shadow-inner">
                 <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
                     <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" class="text-slate-700/60" stroke-width="6"></circle>
                     <circle id="timeout-progress-circle" cx="50" cy="50" r="44" fill="none" stroke="currentColor" class="text-amber-400 transition-all duration-1000 linear" stroke-width="6" stroke-dasharray="276.46" stroke-dashoffset="0" stroke-linecap="round"></circle>
                 </svg>
                 <div class="flex flex-col items-center justify-center z-10">
-                    <span id="timeout-countdown" class="text-6xl md:text-7xl font-black font-mono text-amber-400 text-fx">60</span>
+                    <span id="timeout-countdown" class="text-5xl md:text-7xl font-black font-mono text-amber-400 text-fx">60</span>
                     <span class="text-[10px] md:text-xs text-slate-400 uppercase tracking-wider font-semibold mt-1">Seconds</span>
                 </div>
             </div>
 
             <div id="timeout-controls-container" class="flex flex-col sm:flex-row items-center gap-4 w-full">
-                <button id="timeout-pause-btn" onclick="toggleTimeoutPause()" class="flex-1 w-full bg-slate-800 hover:bg-slate-700 text-white py-3.5 md:py-4 rounded-xl font-bold transition-all border border-slate-700 text-base cursor-pointer">Pause</button>
-                <button id="timeout-end-btn" onclick="closeTimeoutModal()" class="flex-1 w-full bg-red-600 hover:bg-red-500 text-white py-3.5 md:py-4 rounded-xl font-bold transition-all shadow-lg shadow-red-600/30 text-base cursor-pointer">End Timeout</button>
+                <button id="timeout-pause-btn" onclick="toggleTimeoutPause()" class="flex-1 w-full bg-slate-800 hover:bg-slate-700 text-white py-3 md:py-4 rounded-xl font-bold transition-all border border-slate-700 text-base cursor-pointer">Pause</button>
+                <button id="timeout-end-btn" onclick="closeTimeoutModal()" class="flex-1 w-full bg-red-600 hover:bg-red-500 text-white py-3 md:py-4 rounded-xl font-bold transition-all shadow-lg shadow-red-600/30 text-base cursor-pointer">End Timeout</button>
             </div>
         </div>
     </div>
 
     <!-- Top Right Action Buttons -->
-    <div id="top-right-buttons" class="absolute top-4 right-4 md:top-6 md:right-6 flex items-center gap-2 z-30">
-        <button onclick="toggleMainFullscreen()" class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 p-2.5 md:p-3 rounded-xl flex items-center justify-center transition-all shadow-sm cursor-pointer" title="Toggle Fullscreen">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <div id="top-right-buttons" class="absolute top-3 right-3 md:top-6 md:right-6 flex items-center gap-2 z-30">
+        <button onclick="toggleMainFullscreen()" class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 p-2 md:p-3 rounded-xl flex items-center justify-center transition-all shadow-sm cursor-pointer" title="Toggle Fullscreen">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
             </svg>
         </button>
 
-        <button onclick="openSpectatorView()" class="bg-indigo-600 hover:bg-indigo-500 text-white p-2.5 md:p-3 rounded-xl flex items-center justify-center transition-all shadow-md shadow-indigo-600/30 font-medium border border-indigo-500 cursor-pointer" title="Spectator View">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <button onclick="openSpectatorView()" class="bg-indigo-600 hover:bg-indigo-500 text-white p-2 md:p-3 rounded-xl flex items-center justify-center transition-all shadow-md shadow-indigo-600/30 font-medium border border-indigo-500 cursor-pointer" title="Spectator View">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
             </svg>
         </button>
 
-        <button onclick="openSettings()" class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 p-2.5 md:p-3 rounded-xl flex items-center justify-center transition-all shadow-sm cursor-pointer" title="Options">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <button onclick="openSettings()" class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 p-2 md:p-3 rounded-xl flex items-center justify-center transition-all shadow-sm cursor-pointer" title="Options">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
@@ -219,51 +250,54 @@
     </div>
 
     <!-- Main Scoreboard Container -->
-    <div class="max-w-7xl w-full flex flex-col custom-themed-box bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800/80 z-10 transition-colors duration-300">
+    <div class="max-w-7xl w-full flex flex-col custom-themed-box bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800/80 z-10 transition-colors duration-300 my-auto">
 
         <!-- Header -->
-        <div class="bg-slate-100/60 dark:bg-slate-850/60 backdrop-blur-md py-4 md:py-6 px-4 text-center border-b border-slate-200/60 dark:border-slate-800/60 transition-colors duration-300">
-            <h1 id="display-tournament-name" contenteditable="true" spellcheck="false" onblur="handleInlineEdit('tournament')" onkeydown="handleEnter(event)" class="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white inline-block w-full max-w-full text-fx break-words">MATCH SCOREBOARD</h1>
-            
+        <div class="bg-slate-100/60 dark:bg-slate-850/60 backdrop-blur-md py-3 sm:py-5 md:py-8 px-4 text-center border-b border-slate-200/60 dark:border-slate-800/60 transition-colors duration-300 relative">
+            <h1 id="display-tournament-name" contenteditable="true" spellcheck="false" onblur="handleInlineEdit('tournament')" onkeydown="handleEnter(event)" class="text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white inline-block w-full max-w-full text-fx break-words">PYDJIAN™ SCOREBOARDS</h1>
+
             <div class="absolute top-2 left-4 hidden md:flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
-                <span class="text-[10px] font-mono tracking-widest text-slate-400 uppercase">PYDJIAN SCOREBOARDS PRO LIVE</span>
+                <span class="text-[10px] font-mono tracking-widest text-slate-400 uppercase">PYDJIAN™ SCOREBOARDS</span>
             </div>
-            
-            <div id="header-score-container" class="flex items-center justify-center gap-3 mt-2 md:mt-4">
-                <p id="announce-display" class="text-blue-600 dark:text-blue-400 font-mono text-lg md:text-xl font-medium tracking-wide">Score: 0 - 0 - 2</p>
+        </div>
+
+        <!-- Floating Score Container -->
+        <div class="flex justify-center -mt-5 mb-2 z-20 px-4">
+            <div id="header-score-container" class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl px-6 py-2.5 rounded-full border border-slate-200/80 dark:border-slate-700/80 shadow-2xl flex items-center justify-center gap-3">
+                <p id="announce-display" class="text-blue-600 dark:text-blue-400 font-mono text-xs sm:text-base md:text-lg font-bold tracking-wide">Score: 0 - 0 - 2</p>
             </div>
         </div>
 
         <!-- Score Areas -->
-        <div class="flex flex-col md:flex-row gap-6 lg:gap-8 p-4 md:p-8 lg:p-10 relative bg-transparent transition-colors duration-300 flex-1" id="panels-container">
+        <div class="flex flex-col md:flex-row gap-4 sm:gap-6 lg:gap-8 p-3 sm:p-6 md:p-8 lg:p-10 relative bg-transparent transition-colors duration-300 flex-1 pt-2 sm:pt-4" id="panels-container">
 
-            <div class="hidden md:flex absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20 flex-col gap-3 items-center justify-center pointer-events-none">
-                <span id="display-match-type" class="bg-indigo-100 text-indigo-700 dark:bg-indigo-600 dark:text-white text-sm md:text-base px-4 md:px-6 py-1.5 md:py-2 rounded-full font-extrabold uppercase tracking-widest shadow-xl border-2 border-indigo-200 dark:border-indigo-500 whitespace-nowrap">Doubles</span>
-                <span id="display-winning-score" class="bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200 border-2 border-slate-300 dark:border-slate-600 text-sm md:text-base px-4 md:px-6 py-1.5 md:py-2 rounded-full font-extrabold uppercase tracking-widest shadow-xl whitespace-nowrap">Game to 11</span>
+            <div class="hidden md:flex absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20 flex-col gap-2 items-center justify-center pointer-events-none">
+                <span id="display-match-type" class="bg-indigo-100 text-indigo-700 dark:bg-indigo-600 dark:text-white text-xs md:text-base px-3 md:px-6 py-1 md:py-2 rounded-full font-extrabold uppercase tracking-widest shadow-xl border-2 border-indigo-200 dark:border-indigo-500 whitespace-nowrap">Doubles</span>
+                <span id="display-winning-score" class="bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200 border-2 border-slate-300 dark:border-slate-600 text-xs md:text-base px-3 md:px-6 py-1 md:py-2 rounded-full font-extrabold uppercase tracking-widest shadow-xl whitespace-nowrap">Game to 11</span>
                 <div id="point-alert-badge" class="hidden bg-red-600 text-white text-xs md:text-sm px-4 py-1 rounded-full font-black uppercase tracking-widest shadow-lg animate-bounce whitespace-nowrap">Match Point</div>
             </div>
 
             <!-- Team 1 Panel -->
-            <div id="team1-panel" class="flex-1 custom-themed-box bg-white/50 dark:bg-slate-850/50 backdrop-blur-md border-2 rounded-3xl p-6 md:p-8 flex flex-col items-center justify-between transition-all duration-300 active-serving-team relative group order-1 min-h-[350px] md:min-h-[450px] shadow-xl">
-                <div class="team-name-glow flex items-center justify-center w-full mb-4">
-                    <h2 id="display-t1-name" contenteditable="true" spellcheck="false" onblur="handleInlineEdit('t1')" onkeydown="handleEnter(event)" title="Click to edit" class="text-4xl md:text-5xl lg:text-6xl font-black text-slate-800 dark:text-slate-100 text-center w-full tracking-tight break-words">Team 1</h2>
+            <div id="team1-panel" class="flex-1 custom-themed-box bg-white/50 dark:bg-slate-850/50 backdrop-blur-md border-2 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 flex flex-col items-center justify-between transition-all duration-300 active-serving-team relative group order-1 min-h-[200px] sm:min-h-[350px] md:min-h-[450px] shadow-xl">
+                <div class="team-name-glow flex items-center justify-center w-full mb-2 sm:mb-4">
+                    <h2 id="display-t1-name" contenteditable="true" spellcheck="false" onblur="handleInlineEdit('t1')" onkeydown="handleEnter(event)" title="Click to edit" class="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-slate-800 dark:text-slate-100 text-center w-full tracking-tight break-words">Team 1</h2>
                 </div>
 
-                <div id="t1-score" onclick="handleScoreClick(1)" class="leading-none font-black my-auto text-slate-900 dark:text-white tracking-tighter text-fx cursor-pointer select-none hover:scale-[1.02] transition-transform" style="font-size: clamp(8rem, 18vw, 16rem);" title="Click to add point or set serve">0</div>
+                <div id="t1-score" onclick="handleScoreClick(1)" class="leading-none font-black my-auto text-slate-900 dark:text-white tracking-tighter text-fx cursor-pointer select-none hover:scale-[1.02] transition-transform" style="font-size: clamp(5rem, 13vw, 15rem);" title="Click to add point or set serve">0</div>
 
-                <div class="w-full flex flex-col items-center mt-auto pt-4 gap-4">
-                    <div class="w-full flex items-center justify-between px-2">
+                <div class="w-full flex flex-col items-center mt-auto pt-2 sm:pt-4 gap-2 sm:gap-4">
+                    <div class="w-full flex items-center justify-between px-1 sm:px-2">
                         <div class="flex items-center">
-                            <span id="t1-serve-indicator" class="hidden items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-yellow-400 shadow-lg cursor-default" title="Currently Serving">
-                                <svg class="w-7 h-7 lg:w-8 lg:h-8 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
+                            <span id="t1-serve-indicator" class="hidden items-center justify-center w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-yellow-400 shadow-lg cursor-default" title="Currently Serving">
+                                <svg class="w-5 h-5 sm:w-7 sm:h-7 lg:w-8 lg:h-8 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
                                     <circle cx="12" cy="12" r="10" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
                                     <circle cx="12" cy="12" r="7" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2"/>
                                     <circle cx="9" cy="9" r="1" fill="#1e293b"/><circle cx="15" cy="9" r="1" fill="#1e293b"/><circle cx="12" cy="12" r="1" fill="#1e293b"/><circle cx="9" cy="15" r="1" fill="#1e293b"/><circle cx="15" cy="15" r="1" fill="#1e293b"/>
                                 </svg>
                             </span>
-                            <button id="t1-set-serve-btn" onclick="setServingTeam(1)" class="hidden items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-yellow-400 hover:bg-yellow-300 shadow-md transition-transform hover:scale-110 cursor-pointer" title="Set Serve to Team 1">
-                                <svg class="w-7 h-7 lg:w-8 lg:h-8 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
+                            <button id="t1-set-serve-btn" onclick="setServingTeam(1)" class="hidden items-center justify-center w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-yellow-400 hover:bg-yellow-300 shadow-md transition-transform hover:scale-110 cursor-pointer" title="Set Serve to Team 1">
+                                <svg class="w-5 h-5 sm:w-7 sm:h-7 lg:w-8 lg:h-8 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
                                     <circle cx="12" cy="12" r="10" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
                                     <circle cx="12" cy="12" r="7" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2"/>
                                     <circle cx="9" cy="9" r="1" fill="#1e293b"/><circle cx="15" cy="9" r="1" fill="#1e293b"/><circle cx="12" cy="12" r="1" fill="#1e293b"/><circle cx="9" cy="15" r="1" fill="#1e293b"/><circle cx="15" cy="15" r="1" fill="#1e293b"/>
@@ -271,47 +305,47 @@
                             </button>
                         </div>
 
-                        <div id="t1-manual-controls" class="flex gap-3 opacity-100 md:opacity-30 md:hover:opacity-100 transition-opacity">
-                            <button onclick="adjustScore(1, -1)" class="w-10 h-10 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full flex items-center justify-center text-2xl font-bold shadow-sm border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors pb-0.5 cursor-pointer">-</button>
-                            <button onclick="adjustScore(1, 1)" class="w-10 h-10 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full flex items-center justify-center text-2xl font-bold shadow-sm border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors pb-0.5 cursor-pointer">+</button>
+                        <div id="t1-manual-controls" class="flex gap-2 sm:gap-3 opacity-100 md:opacity-30 md:hover:opacity-100 transition-opacity">
+                            <button onclick="adjustScore(1, -1)" class="w-8 h-8 sm:w-10 sm:h-10 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold shadow-sm border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors pb-0.5 cursor-pointer">-</button>
+                            <button onclick="adjustScore(1, 1)" class="w-8 h-8 sm:w-10 sm:h-10 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold shadow-sm border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors pb-0.5 cursor-pointer">+</button>
                         </div>
 
-                        <div class="bg-slate-200/80 dark:bg-slate-700/80 px-4 py-2 lg:px-5 lg:py-3 rounded-2xl border-2 border-slate-300 dark:border-slate-600 flex items-center shadow-md backdrop-blur-sm">
-                            <span id="t1-sets-won" class="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white text-fx leading-none">0</span>
+                        <div class="bg-slate-200/80 dark:bg-slate-700/80 px-3 py-1.5 sm:px-4 sm:py-2 lg:px-5 lg:py-3 rounded-2xl border-2 border-slate-300 dark:border-slate-600 flex items-center shadow-md backdrop-blur-sm">
+                            <span id="t1-sets-won" class="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white text-fx leading-none">0</span>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Team 2 Panel -->
-            <div id="team2-panel" class="flex-1 custom-themed-box bg-white/50 dark:bg-slate-850/50 backdrop-blur-md border-2 rounded-3xl p-6 md:p-8 flex flex-col items-center justify-between transition-all duration-300 inactive-team relative group order-2 min-h-[350px] md:min-h-[450px] shadow-xl">
-                <div class="team-name-glow flex items-center justify-center w-full mb-4">
-                    <h2 id="display-t2-name" contenteditable="true" spellcheck="false" onblur="handleInlineEdit('t2')" onkeydown="handleEnter(event)" title="Click to edit" class="text-4xl md:text-5xl lg:text-6xl font-black text-slate-800 dark:text-slate-100 text-center w-full tracking-tight break-words">Team 2</h2>
+            <div id="team2-panel" class="flex-1 custom-themed-box bg-white/50 dark:bg-slate-850/50 backdrop-blur-md border-2 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 flex flex-col items-center justify-between transition-all duration-300 inactive-team relative group order-2 min-h-[200px] sm:min-h-[350px] md:min-h-[450px] shadow-xl">
+                <div class="team-name-glow flex items-center justify-center w-full mb-2 sm:mb-4">
+                    <h2 id="display-t2-name" contenteditable="true" spellcheck="false" onblur="handleInlineEdit('t2')" onkeydown="handleEnter(event)" title="Click to edit" class="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-slate-800 dark:text-slate-100 text-center w-full tracking-tight break-words">Team 2</h2>
                 </div>
 
-                <div id="t2-score" onclick="handleScoreClick(2)" class="leading-none font-black my-auto text-slate-900 dark:text-white tracking-tighter text-fx cursor-pointer select-none hover:scale-[1.02] transition-transform" style="font-size: clamp(8rem, 18vw, 16rem);" title="Click to add point or set serve">0</div>
+                <div id="t2-score" onclick="handleScoreClick(2)" class="leading-none font-black my-auto text-slate-900 dark:text-white tracking-tighter text-fx cursor-pointer select-none hover:scale-[1.02] transition-transform" style="font-size: clamp(5rem, 13vw, 15rem);" title="Click to add point or set serve">0</div>
 
-                <div class="w-full flex flex-col items-center mt-auto pt-4 gap-4">
-                    <div class="w-full flex items-center justify-between px-2">
-                        <div class="bg-slate-200/80 dark:bg-slate-700/80 px-4 py-2 lg:px-5 lg:py-3 rounded-2xl border-2 border-slate-300 dark:border-slate-600 flex items-center shadow-md backdrop-blur-sm">
-                            <span id="t2-sets-won" class="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white text-fx leading-none">0</span>
+                <div class="w-full flex flex-col items-center mt-auto pt-2 sm:pt-4 gap-2 sm:gap-4">
+                    <div class="w-full flex items-center justify-between px-1 sm:px-2">
+                        <div class="bg-slate-200/80 dark:bg-slate-700/80 px-3 py-1.5 sm:px-4 sm:py-2 lg:px-5 lg:py-3 rounded-2xl border-2 border-slate-300 dark:border-slate-600 flex items-center shadow-md backdrop-blur-sm">
+                            <span id="t2-sets-won" class="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white text-fx leading-none">0</span>
                         </div>
 
-                        <div id="t2-manual-controls" class="flex gap-3 opacity-100 md:opacity-30 md:hover:opacity-100 transition-opacity">
-                            <button onclick="adjustScore(2, -1)" class="w-10 h-10 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full flex items-center justify-center text-2xl font-bold shadow-sm border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors pb-0.5 cursor-pointer">-</button>
-                            <button onclick="adjustScore(2, 1)" class="w-10 h-10 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full flex items-center justify-center text-2xl font-bold shadow-sm border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors pb-0.5 cursor-pointer">+</button>
+                        <div id="t2-manual-controls" class="flex gap-2 sm:gap-3 opacity-100 md:opacity-30 md:hover:opacity-100 transition-opacity">
+                            <button onclick="adjustScore(2, -1)" class="w-8 h-8 sm:w-10 sm:h-10 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold shadow-sm border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors pb-0.5 cursor-pointer">-</button>
+                            <button onclick="adjustScore(2, 1)" class="w-8 h-8 sm:w-10 sm:h-10 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold shadow-sm border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors pb-0.5 cursor-pointer">+</button>
                         </div>
 
                         <div class="flex items-center">
-                            <span id="t2-serve-indicator" class="hidden items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-yellow-400 shadow-lg cursor-default" title="Currently Serving">
-                                <svg class="w-7 h-7 lg:w-8 lg:h-8 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
+                            <span id="t2-serve-indicator" class="hidden items-center justify-center w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-yellow-400 shadow-lg cursor-default" title="Currently Serving">
+                                <svg class="w-5 h-5 sm:w-7 sm:h-7 lg:w-8 lg:h-8 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
                                     <circle cx="12" cy="12" r="10" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
                                     <circle cx="12" cy="12" r="7" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2"/>
                                     <circle cx="9" cy="9" r="1" fill="#1e293b"/><circle cx="15" cy="9" r="1" fill="#1e293b"/><circle cx="12" cy="12" r="1" fill="#1e293b"/><circle cx="9" cy="15" r="1" fill="#1e293b"/><circle cx="15" cy="15" r="1" fill="#1e293b"/>
                                 </svg>
                             </span>
-                            <button id="t2-set-serve-btn" onclick="setServingTeam(2)" class="hidden items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-yellow-400 hover:bg-yellow-300 shadow-md transition-transform hover:scale-110 cursor-pointer" title="Set Serve to Team 2">
-                                <svg class="w-7 h-7 lg:w-8 lg:h-8 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
+                            <button id="t2-set-serve-btn" onclick="setServingTeam(2)" class="hidden items-center justify-center w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-yellow-400 hover:bg-yellow-300 shadow-md transition-transform hover:scale-110 cursor-pointer" title="Set Serve to Team 2">
+                                <svg class="w-5 h-5 sm:w-7 sm:h-7 lg:w-8 lg:h-8 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
                                     <circle cx="12" cy="12" r="10" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
                                     <circle cx="12" cy="12" r="7" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2"/>
                                     <circle cx="9" cy="9" r="1" fill="#1e293b"/><circle cx="15" cy="9" r="1" fill="#1e293b"/><circle cx="12" cy="12" r="1" fill="#1e293b"/><circle cx="9" cy="15" r="1" fill="#1e293b"/><circle cx="15" cy="15" r="1" fill="#1e293b"/>
@@ -326,47 +360,47 @@
 
         <!-- Spectator Footer Info Bar -->
         <div id="spectator-footer-info" class="hidden bg-slate-900/90 text-white py-3 px-8 border-t border-slate-700 flex items-center justify-between font-bold text-base md:text-lg backdrop-blur-md shadow-2xl">
-            <div id="spectator-game-x-out-of-3" class="tracking-widest uppercase text-amber-400 font-extrabold italic" style="font-family: 'Arial Black', sans-serif;">GAME <span class="text-xl md:text-2xl font-bold text-white">1</span> OF <span class="text-xl md:text-2xl font-bold text-white">3</span></div>
-            <div id="spectator-score-display" class="font-mono tracking-wider font-extrabold text-amber-400 italic" style="font-family: 'Arial Black', sans-serif;">SCORES: <span class="text-xl md:text-2xl font-bold text-white">0</span>-<span class="text-xl md:text-2xl font-bold text-white">0</span>-<span class="text-xl md:text-2xl font-bold text-white">2</span></div>
+            <div id="spectator-game-x-out-of-3" class="tracking-widest uppercase text-amber-400 font-extrabold italic" style="font-family: 'Arial Black', sans-serif;">GAME <span class="text-xl md:text-2xl font-bold text-white">1</span></div>
+            <div id="spectator-score-display" class="font-mono tracking-wider font-extrabold text-amber-400 italic" style="font-family: 'Arial Black', sans-serif;">SCORES: <span class="text-xl md:text-2xl font-bold text-white">00</span>-<span class="text-xl md:text-2xl font-bold text-white">00</span>-<span class="text-xl md:text-2xl font-bold text-white">02</span></div>
         </div>
 
-        <!-- Floating Minimalist Control Dock with Keybadges -->
-        <div id="bottom-controls" class="bg-slate-100/80 dark:bg-slate-850/80 backdrop-blur-md p-4 md:p-5 border-t border-slate-200/80 dark:border-slate-800/80 transition-colors duration-300">
-            <div class="flex flex-col lg:flex-row items-stretch justify-between gap-4 md:gap-6 max-w-6xl mx-auto">
+        <!-- Floating Minimalist Control Dock -->
+        <div id="bottom-controls" class="bg-slate-100/80 dark:bg-slate-850/80 backdrop-blur-md p-3 sm:p-4 md:p-5 border-t border-slate-200/80 dark:border-slate-800/80 transition-colors duration-300">
+            <div class="flex flex-col lg:flex-row items-stretch justify-between gap-3 sm:gap-4 md:gap-6 max-w-6xl mx-auto">
 
                 <!-- Team 1 Controls -->
                 <div class="flex flex-1 gap-2 order-2 lg:order-1">
                     <div id="t1-timeout-btns" class="flex items-stretch gap-2 shrink-0"></div>
-                    <button onclick="handlePoint()" class="relative flex-1 bg-green-600 hover:bg-green-500 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white py-3.5 lg:py-4 rounded-2xl font-bold text-xl md:text-2xl transition-all shadow-lg shadow-green-600/20 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                    <button onclick="handlePoint()" class="relative flex-1 bg-green-600 hover:bg-green-500 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white py-2.5 sm:py-3.5 lg:py-4 rounded-2xl font-bold text-lg sm:text-xl md:text-2xl transition-all shadow-lg shadow-green-600/20 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2">
+                        <svg class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                         Point
-                        <span id="badge-point" class="absolute top-2 right-3 text-[10px] font-mono bg-black/40 px-1.5 py-0.5 rounded text-slate-200 border border-white/20">Key</span>
+                        <span id="badge-point" class="absolute -top-1 -right-1 text-[9px] font-mono bg-slate-900 text-white px-1 rounded border border-slate-700">Key</span>
                     </button>
                 </div>
 
                 <!-- Center Actions Dock -->
-                <div class="flex items-center justify-center gap-3 shrink-0 order-1 lg:order-2 w-full lg:w-auto bg-white/60 dark:bg-slate-800/60 p-2 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-inner">
+                <div class="flex items-center justify-center gap-2 sm:gap-3 shrink-0 order-1 lg:order-2 w-full lg:w-auto bg-white/60 dark:bg-slate-800/60 p-2 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-inner">
 
-                    <button onclick="undo()" id="undo-btn" disabled class="relative flex items-center justify-center w-12 h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-all opacity-50 cursor-not-allowed text-slate-400 shadow-sm" title="Undo Last Action">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <button onclick="undo()" id="undo-btn" disabled class="relative flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-all opacity-50 cursor-not-allowed text-slate-400 shadow-sm" title="Undo Last Action">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
                         </svg>
                         <span id="badge-undo" class="absolute -top-1 -right-1 text-[9px] font-mono bg-slate-900 text-white px-1 rounded border border-slate-700">Key</span>
                     </button>
 
                     <div id="server-number-container" class="flex items-center justify-center gap-2">
-                        <div id="server-1-dot" onclick="setServerNumber(1)" class="relative cursor-pointer w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300 transition-all shadow-sm shrink-0" title="Switch to Server 1">
+                        <div id="server-1-dot" onclick="setServerNumber(1)" class="relative cursor-pointer w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-base sm:text-lg font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300 transition-all shadow-sm shrink-0" title="Switch to Server 1">
                             1
-                            <span id="badge-server1" class="absolute -bottom-1 -right-1 text-[9px] font-mono bg-slate-900 text-white px-1 rounded border border-slate-700">Key</span>
+                            <span id="badge-server1" class="absolute -top-1 -right-1 text-[9px] font-mono bg-slate-900 text-white px-1 rounded border border-slate-700">Key</span>
                         </div>
-                        <div id="server-2-dot" onclick="setServerNumber(2)" class="relative cursor-pointer w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold bg-blue-600 text-white hover:bg-blue-500 transition-all shadow-md shadow-blue-500/30 shrink-0" title="Switch to Server 2">
+                        <div id="server-2-dot" onclick="setServerNumber(2)" class="relative cursor-pointer w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-base sm:text-lg font-bold bg-blue-600 text-white hover:bg-blue-500 transition-all shadow-md shadow-blue-500/30 shrink-0" title="Switch to Server 2">
                             2
-                            <span id="badge-server2" class="absolute -bottom-1 -right-1 text-[9px] font-mono bg-slate-900 text-white px-1 rounded border border-slate-700">Key</span>
+                            <span id="badge-server2" class="absolute -top-1 -right-1 text-[9px] font-mono bg-slate-900 text-white px-1 rounded border border-slate-700">Key</span>
                         </div>
                     </div>
 
-                    <button onclick="resetGame()" class="relative flex items-center justify-center w-12 h-12 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer shadow-sm" title="Reset Match Score">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <button onclick="resetGame()" class="relative flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer shadow-sm" title="Reset Match Score">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                         </svg>
                         <span id="badge-reset" class="absolute -top-1 -right-1 text-[9px] font-mono bg-slate-900 text-white px-1 rounded border border-slate-700">Key</span>
@@ -376,10 +410,10 @@
 
                 <!-- Team 2 Controls -->
                 <div class="flex flex-1 gap-2 order-3 lg:order-3">
-                    <button onclick="handleFault()" class="relative flex-1 bg-red-500 hover:bg-red-400 dark:bg-rose-600 dark:hover:bg-rose-500 text-white py-3.5 lg:py-4 rounded-2xl font-bold text-xl md:text-2xl transition-all shadow-lg shadow-red-500/20 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <button onclick="handleFault()" class="relative flex-1 bg-red-500 hover:bg-red-400 dark:bg-rose-600 dark:hover:bg-rose-500 text-white py-2.5 sm:py-3.5 lg:py-4 rounded-2xl font-bold text-lg sm:text-xl md:text-2xl transition-all shadow-lg shadow-red-500/20 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2">
+                        <svg class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                         Fault
-                        <span id="badge-fault" class="absolute top-2 right-3 text-[10px] font-mono bg-black/40 px-1.5 py-0.5 rounded text-slate-200 border border-white/20">Key</span>
+                        <span id="badge-fault" class="absolute -top-1 -right-1 text-[9px] font-mono bg-slate-900 text-white px-1 rounded border border-slate-700">Key</span>
                     </button>
                     <div id="t2-timeout-btns" class="flex items-stretch gap-2 shrink-0"></div>
                 </div>
@@ -389,16 +423,19 @@
     </div>
 
     <!-- Copyright Text -->
-    <div class="fixed bottom-2 right-4 md:bottom-3 md:right-5 text-[10px] md:text-xs text-slate-400 dark:text-slate-500 font-medium z-0">
-        &copy; 2026 Pydjian Pickleball Scoreboard. All rights reserved.
+    <div class="fixed bottom-1 center-2 sm:bottom-2 sm:center-4 text-[9px] sm:text-[10px] md:text-xs text-slate-400 dark:text-slate-500 font-medium z-0">
+        &copy; 2026 PYDJIAN™ PICKLEBALL SCOREBOARD
     </div>
 
-    <!-- Settings Modal with Tabbed Interface -->
+    <!-- Settings Modal -->
     <div id="settings-modal" class="hidden fixed inset-0 bg-slate-900/40 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-opacity">
-        <div class="bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700 w-full max-w-5xl rounded-2xl shadow-2xl p-6 md:p-8 modal-enter-active max-h-[95vh] flex flex-col">
+        <div class="bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700 w-full max-w-4xl rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 modal-enter-active max-h-[92vh] flex flex-col">
 
-            <div class="flex justify-between items-center mb-6">
-                <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Scoreboard Options</h2>
+            <div class="flex justify-between items-center mb-4 sm:mb-6">
+                <div>
+                    <h2 class="text-lg sm:text-xl md:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Scoreboard Options</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Configure match rules, appearance, and keyboard controls.</p>
+                </div>
                 <button onclick="closeSettings()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 p-2 rounded-full transition-colors cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -407,114 +444,109 @@
             </div>
 
             <!-- Tab Navigation Headers -->
-            <div class="flex border-b border-slate-200 dark:border-slate-700 mb-6 gap-6">
-                <button onclick="switchSettingsTab('general')" id="tab-btn-general" class="pb-3 font-bold text-sm border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 transition-colors cursor-pointer">General & Styling</button>
-                <button onclick="switchSettingsTab('keys')" id="tab-btn-keys" class="pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer">Keyboard Shortcuts</button>
+            <div class="flex border-b border-slate-200 dark:border-slate-700 mb-6 gap-6 overflow-x-auto">
+                <button onclick="switchSettingsTab('rules')" id="tab-btn-rules" class="pb-3 font-bold text-sm border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 transition-colors cursor-pointer whitespace-nowrap">Match Rules</button>
+                <button onclick="switchSettingsTab('display')" id="tab-btn-display" class="pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer whitespace-nowrap">Display & Theme</button>
+                <button onclick="switchSettingsTab('keys')" id="tab-btn-keys" class="pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer whitespace-nowrap">Keyboard Shortcuts</button>
             </div>
 
             <!-- Tab Content Area -->
-            <div class="overflow-y-auto flex-1 pr-1">
+            <div class="overflow-y-auto flex-1 pr-1 space-y-6">
 
-                <!-- Tab 1: General & Styling -->
-                <div id="tab-content-general" class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
-                    <div class="space-y-4 md:space-y-5">
-                        <h3 class="text-sm font-bold text-slate-800 dark:text-slate-300 uppercase tracking-wider border-b border-slate-200 dark:border-slate-700 pb-2">Game Rules</h3>
-
-                        <!-- Added Scoring Format Option -->
+                <!-- Tab 1: Match Rules -->
+                <div id="tab-content-rules" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Scoring Format</label>
-                            <select id="input-scoring-format" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            <select id="input-scoring-format" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                                 <option value="side-out">Side-Out Scoring (Default)</option>
                                 <option value="rally">Rally Scoring</option>
                             </select>
                         </div>
-
-                        <div class="grid grid-cols-2 gap-3 md:gap-4">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Match Type</label>
-                                <select id="input-match-type" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
-                                    <option value="doubles">Doubles</option>
-                                    <option value="singles">Singles</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Points to Win</label>
-                                <select id="input-winning-score" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
-                                    <option value="11">11 Points</option>
-                                    <option value="15">15 Points</option>
-                                    <option value="21">21 Points</option>
-                                </select>
-                            </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Match Type</label>
+                            <select id="input-match-type" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="doubles">Doubles</option>
+                                <option value="singles">Singles</option>
+                            </select>
                         </div>
+                    </div>
 
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Points to Win</label>
+                            <select id="input-winning-score" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="11">11 Points</option>
+                                <option value="15">15 Points</option>
+                                <option value="21">21 Points</option>
+                            </select>
+                        </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Timeouts Allowed Per Team</label>
-                            <select id="input-max-timeouts" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            <select id="input-max-timeouts" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                                 <option value="1">1 Timeout</option>
                                 <option value="2">2 Timeouts</option>
                                 <option value="3">3 Timeouts</option>
                                 <option value="4">4 Timeouts</option>
                             </select>
                         </div>
+                    </div>
 
-                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 md:p-4 rounded-xl border border-slate-200 dark:border-slate-700 mt-2">
-                            <label class="text-sm font-semibold text-slate-800 dark:text-slate-200 w-2/3">Auto-Switch Sides<br><span class="text-xs text-slate-500 dark:text-slate-400 font-normal">Serving team moves to left</span></label>
-                            <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" id="input-auto-switch" class="sr-only peer">
-                                <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                            </label>
+                    <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div>
+                            <label class="text-sm font-semibold text-slate-800 dark:text-slate-200 block">Auto-Switch Sides</label>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">Serving team moves to the left side automatically</span>
                         </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="input-auto-switch" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+                </div>
 
-                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 md:p-4 rounded-xl border border-slate-200 dark:border-slate-700 mt-2">
-                            <label class="text-sm font-semibold text-slate-800 dark:text-slate-200 w-2/3">Fullscreen at Startup<br><span class="text-xs text-slate-500 dark:text-slate-400 font-normal">Automatically trigger fullscreen on launch</span></label>
-                            <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" id="input-fullscreen-startup" class="sr-only peer">
-                                <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                            </label>
+                <!-- Tab 2: Display & Theme -->
+                <div id="tab-content-display" class="hidden space-y-5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Tournament Name</label>
+                        <input type="text" id="input-tournament" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Team 1 Name</label>
+                            <input type="text" id="input-t1" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                         </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Team 2 Name</label>
+                            <input type="text" id="input-t2" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
 
-                        <div class="pt-2">
-                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">App Theme Mode / Preset</label>
-                            <select id="input-theme" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">App Theme Mode</label>
+                            <select id="input-theme" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                                 <option value="system">System Default</option>
                                 <option value="light">Light Mode</option>
                                 <option value="dark">Dark Mode</option>
                                 <option value="neon">High-Contrast Neon</option>
                                 <option value="retro-led">Classic Retro LED</option>
                                 <option value="espn">ESPN</option>
-                                <option value="nba">NBA</option>
-                                <option value="kantigo">Kantigo</option>
+                                <option value="nba">Sporty</option>
+                                <option value="pydjian">Pydjian</option>
                                 <option value="noir">Noir</option>
                                 <option value="minimalist">Minimalist Monochrome</option>
                                 <option value="carbon">Carbon</option>
                                 <option value="vibrant">Vibrant Stadium</option>
                             </select>
                         </div>
-                    </div>
-
-                    <div class="space-y-4 md:space-y-5">
-                        <h3 class="text-sm font-bold text-slate-800 dark:text-slate-300 uppercase tracking-wider border-b border-slate-200 dark:border-slate-700 pb-2">Display & Styling</h3>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Tournament Name</label>
-                            <input type="text" id="input-tournament" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3 md:gap-4">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Team 1 Name</label>
-                                <input type="text" id="input-t1" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Team 2 Name</label>
-                                <input type="text" id="input-t2" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
-                            </div>
-                        </div>
-
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Font Style</label>
-                            <select id="input-font" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            <select id="input-font" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                                 <option value="ui-sans-serif, system-ui, sans-serif">Modern (Sans-Serif)</option>
+                                <option value="'DS-Digital', 'Courier New', monospace">Classic 7-Segment Digital LED</option>
+                                <option value="'Bebas Neue', sans-serif">Bebas Neue</option>
+                                <option value="'Orbitron', sans-serif">Orbitron</option>
                                 <option value="'Trebuchet MS', sans-serif">Clean (Trebuchet)</option>
                                 <option value="'Arial Black', sans-serif">Athletic (Arial Black)</option>
                                 <option value="Impact, fantasy">Bold (Impact)</option>
@@ -524,87 +556,128 @@
                                 <option value="'Comic Sans MS', cursive">Playful (Comic Sans)</option>
                             </select>
                         </div>
+                    </div>
 
-                        <div class="bg-slate-50 dark:bg-slate-900 p-3 md:p-4 rounded-xl border border-slate-200 dark:border-slate-700">
-                            <p class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-3 uppercase tracking-wide text-center">Custom Text Colors</p>
-                            <div class="grid grid-cols-3 gap-2">
-                                <div class="flex flex-col items-center">
-                                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Header</label>
-                                    <input type="color" id="input-color-header" value="#3b82f6" class="w-10 h-10 bg-transparent border-0 rounded cursor-pointer p-0 shadow-sm">
-                                </div>
-                                <div class="flex flex-col items-center">
-                                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Team 1</label>
-                                    <input type="color" id="input-color-t1" value="#3b82f6" class="w-10 h-10 bg-transparent border-0 rounded cursor-pointer p-0 shadow-sm">
-                                </div>
-                                <div class="flex flex-col items-center">
-                                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Team 2</label>
-                                    <input type="color" id="input-color-t2" value="#3b82f6" class="w-10 h-10 bg-transparent border-0 rounded cursor-pointer p-0 shadow-sm">
-                                </div>
-                            </div>
+                    <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div>
+                            <label class="text-sm font-semibold text-slate-800 dark:text-slate-200 block">Fullscreen at Startup</label>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">Automatically trigger fullscreen prompt on launch</span>
                         </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="input-fullscreen-startup" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
 
-                        <div class="pt-2 text-center">
-                            <a href="https://www.facebook.com/pydjian" target="_blank" class="text-xs text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 font-medium underline inline-flex items-center gap-1">
-                                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-                                About Developer (Pydjian)
-                            </a>
+                    <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div>
+                            <label class="text-sm font-semibold text-slate-800 dark:text-slate-200 block">Keyboard Shortcut Badges</label>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">Display key hint badges on main dashboard buttons</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="input-show-badges" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div>
+                            <label class="text-sm font-semibold text-slate-800 dark:text-slate-200 block">Control Dock</label>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">Show the control panel at the bottom of the scoreboard</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="input-show-controls" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+
+                    <!-- Custom Accent Colors -->
+                    <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-3 uppercase tracking-wide text-center">Custom Accent Colors</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 max-w-2xl mx-auto">
+                            <div class="flex flex-col items-center">
+                                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1 text-center">Header</label>
+                                <input type="color" id="input-color-header" value="#3b82f6" class="w-full h-10 bg-transparent border-0 rounded cursor-pointer p-0 shadow-sm">
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1 text-center">Team 1 Name</label>
+                                <input type="color" id="input-color-t1" value="#3b82f6" class="w-full h-10 bg-transparent border-0 rounded cursor-pointer p-0 shadow-sm">
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1 text-center">Team 2 Name</label>
+                                <input type="color" id="input-color-t2" value="#3b82f6" class="w-full h-10 bg-transparent border-0 rounded cursor-pointer p-0 shadow-sm">
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1 text-center">Team 1 Score</label>
+                                <input type="color" id="input-color-t1-score" value="#ffffff" class="w-full h-10 bg-transparent border-0 rounded cursor-pointer p-0 shadow-sm">
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1 text-center">Team 2 Score</label>
+                                <input type="color" id="input-color-t2-score" value="#ffffff" class="w-full h-10 bg-transparent border-0 rounded cursor-pointer p-0 shadow-sm">
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Tab 2: Keyboard Mapping -->
+                <!-- Tab 3: Keyboard Shortcuts -->
                 <div id="tab-content-keys" class="hidden space-y-4">
-                    <h3 class="text-sm font-bold text-slate-800 dark:text-slate-300 uppercase tracking-wider border-b border-slate-200 dark:border-slate-700 pb-2">Custom Keyboard Shortcuts</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Click an input box and press any key on your keyboard to assign it to that control function.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Click any input box and press a key on your keyboard to reassign control bindings.</p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
-                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Point Button</span>
-                            <input type="text" id="bind-point" readonly onclick="startKeyCapture('point')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="Space">
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Point Action</span>
+                            <input type="text" id="bind-point" readonly onclick="startKeyCapture('point')" class="w-28 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="Space">
                         </div>
 
-                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Fault Button</span>
-                            <input type="text" id="bind-fault" readonly onclick="startKeyCapture('fault')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="KeyF">
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Fault Action</span>
+                            <input type="text" id="bind-fault" readonly onclick="startKeyCapture('fault')" class="w-28 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="KeyF">
                         </div>
 
-                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
                             <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Team 1 Timeout</span>
-                            <input type="text" id="bind-timeout1" readonly onclick="startKeyCapture('timeout1')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="KeyQ">
+                            <input type="text" id="bind-timeout1" readonly onclick="startKeyCapture('timeout1')" class="w-28 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="KeyQ">
                         </div>
 
-                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
                             <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Team 2 Timeout</span>
-                            <input type="text" id="bind-timeout2" readonly onclick="startKeyCapture('timeout2')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="KeyP">
+                            <input type="text" id="bind-timeout2" readonly onclick="startKeyCapture('timeout2')" class="w-28 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="KeyP">
                         </div>
 
-                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
                             <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Undo Action</span>
-                            <input type="text" id="bind-undo" readonly onclick="startKeyCapture('undo')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="KeyZ">
+                            <input type="text" id="bind-undo" readonly onclick="startKeyCapture('undo')" class="w-28 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="KeyZ">
                         </div>
 
-                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
                             <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Reset Match</span>
-                            <input type="text" id="bind-reset" readonly onclick="startKeyCapture('reset')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="KeyR">
+                            <input type="text" id="bind-reset" readonly onclick="startKeyCapture('reset')" class="w-28 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="KeyR">
                         </div>
 
-                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
                             <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Server 1 Select</span>
-                            <input type="text" id="bind-server1" readonly onclick="startKeyCapture('server1')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="Digit1">
+                            <input type="text" id="bind-server1" readonly onclick="startKeyCapture('server1')" class="w-28 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="Digit1">
                         </div>
 
-                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
                             <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Server 2 Select</span>
-                            <input type="text" id="bind-server2" readonly onclick="startKeyCapture('server2')" class="w-24 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="Digit2">
+                            <input type="text" id="bind-server2" readonly onclick="startKeyCapture('server2')" class="w-28 text-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-2 font-mono text-xs uppercase cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none" value="Digit2">
                         </div>
                     </div>
                 </div>
 
             </div>
 
-            <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700 flex flex-col-reverse sm:flex-row justify-end gap-3 sm:gap-4">
-                <button onclick="closeSettings()" class="w-full sm:w-auto px-6 py-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg font-medium transition-colors text-center cursor-pointer">Cancel</button>
-                <button onclick="applySettings()" class="w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold shadow-md shadow-blue-500/20 transition-all active:scale-[0.98] text-center cursor-pointer">Save Changes</button>
+            <!-- Modal Footer -->
+            <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-700 flex flex-col-reverse sm:flex-row justify-between items-center gap-3">
+                <a href="https://www.facebook.com/pydjian" target="_blank" class="text-xs text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 font-medium underline inline-flex items-center gap-1">
+                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                    About Developer (Pydjian)
+                </a>
+                <div class="flex gap-3 w-full sm:w-auto">
+                    <button onclick="closeSettings()" class="flex-1 sm:flex-none px-6 py-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl font-medium transition-colors text-center cursor-pointer">Cancel</button>
+                    <button onclick="applySettings()" class="flex-1 sm:flex-none px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold shadow-md shadow-blue-500/20 transition-all active:scale-[0.98] text-center cursor-pointer">Save Changes</button>
+                </div>
             </div>
         </div>
     </div>
@@ -641,13 +714,15 @@
             timeoutSecondsLeft: 60,
             timeoutPaused: false,
 
-            scoringFormat: "side-out", // Added property: "side-out" or "rally"
+            scoringFormat: "side-out",
             matchType: "doubles", 
             winningScore: 11,
             autoSwitchSides: false,
             fullscreenStartup: false,
+            showKeyBadges: true,
+            showControlDock: true,
             theme: "system", 
-            tournamentName: "MATCH SCOREBOARD",
+            tournamentName: "PYDJIAN™ SCOREBOARDS",
             team1Name: "Team 1",
             team2Name: "Team 2",
             fontFamily: "ui-sans-serif, system-ui, sans-serif",
@@ -655,8 +730,9 @@
             headerColor: "#3b82f6",
             t1Color: "#3b82f6",
             t2Color: "#3b82f6",
+            t1ScoreColor: "",
+            t2ScoreColor: "",
 
-            // Keyboard Bindings mapping
             keyBindings: {
                 point: "Space",
                 fault: "KeyF",
@@ -677,6 +753,7 @@
                 if (!state.keyBindings.timeout1) state.keyBindings.timeout1 = "KeyQ";
                 if (!state.keyBindings.timeout2) state.keyBindings.timeout2 = "KeyP";
                 if (!state.scoringFormat) state.scoringFormat = "side-out";
+                if (typeof state.showControlDock === 'undefined') state.showControlDock = true;
             } catch(e) {}
         }
 
@@ -712,6 +789,8 @@
         const inputMaxTimeouts = document.getElementById('input-max-timeouts');
         const inputAutoSwitch = document.getElementById('input-auto-switch');
         const inputFullscreenStartup = document.getElementById('input-fullscreen-startup');
+        const inputShowBadges = document.getElementById('input-show-badges');
+        const inputShowControls = document.getElementById('input-show-controls');
         const inputTheme = document.getElementById('input-theme');
         const inputTournament = document.getElementById('input-tournament');
         const inputT1 = document.getElementById('input-t1');
@@ -720,6 +799,8 @@
         const inputColorHeader = document.getElementById('input-color-header');
         const inputColorT1 = document.getElementById('input-color-t1');
         const inputColorT2 = document.getElementById('input-color-t2');
+        const inputColorT1Score = document.getElementById('input-color-t1-score');
+        const inputColorT2Score = document.getElementById('input-color-t2-score');
 
         let timeoutInterval = null;
         const totalTimeoutSeconds = 60;
@@ -727,31 +808,55 @@
         let audioCtx = null;
         let activeKeyCaptureAction = null;
 
+        function initSplashScreen() {
+            if (isSpectator) {
+                dismissSplashScreen();
+                return;
+            }
+            const bar = document.getElementById('splash-progress-bar');
+            setTimeout(() => { if (bar) bar.style.width = '100%'; }, 100);
+            setTimeout(() => { dismissSplashScreen(); }, 1400);
+        }
+
+        function dismissSplashScreen() {
+            const splash = document.getElementById('splash-screen');
+            if (splash) {
+                splash.style.opacity = '0';
+                setTimeout(() => { splash.remove(); }, 700);
+            }
+        }
+
         function playTimeoutBuzzer() {
             try {
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
+                
                 const now = audioCtx.currentTime;
-                const osc1 = audioCtx.createOscillator();
-                const osc2 = audioCtx.createOscillator();
-                const gainNode = audioCtx.createGain();
+                const duration = 1.5;
+                const masterGain = audioCtx.createGain();
+                
+                masterGain.gain.setValueAtTime(0, now);
+                masterGain.gain.linearRampToValueAtTime(0.4, now + 0.05);
+                masterGain.gain.setValueAtTime(0.4, now + duration - 0.1);
+                masterGain.gain.linearRampToValueAtTime(0, now + duration);
+                masterGain.connect(audioCtx.destination);
 
-                osc1.type = 'sawtooth';
-                osc1.frequency.setValueAtTime(150, now);
-                osc2.type = 'square';
-                osc2.frequency.setValueAtTime(225, now);
-                gainNode.gain.setValueAtTime(0.3, now);
-                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+                const frequencies = [233, 277, 311, 349]; 
 
-                osc1.connect(gainNode);
-                osc2.connect(gainNode);
-                gainNode.connect(audioCtx.destination);
+                frequencies.forEach(freq => {
+                    const osc = audioCtx.createOscillator();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.setValueAtTime(freq, now + duration - 0.2);
+                    osc.frequency.exponentialRampToValueAtTime(freq - 15, now + duration);
 
-                osc1.start(now);
-                osc2.start(now);
-                osc1.stop(now + 1.2);
-                osc2.stop(now + 1.2);
-            } catch (e) {}
+                    osc.connect(masterGain);
+                    osc.start(now);
+                    osc.stop(now + duration);
+                });
+            } catch (e) {
+                console.error("Horn playback failed:", e);
+            }
         }
 
         function syncState() {
@@ -783,14 +888,31 @@
             }
         }
 
+        function triggerScoreAnimation(element) {
+            if (!element) return;
+            element.classList.remove('score-animate');
+            void element.offsetWidth; 
+            element.classList.add('score-animate');
+        }
+
         function applyDOMSettings() {
             applyThemeMode();
             document.documentElement.style.setProperty('--primary-font', state.fontFamily);
             displayTournamentName.style.color = state.headerColor;
             displayT1Name.style.color = state.t1Color;
-            t1ScoreEl.style.color = state.t1Color;
             displayT2Name.style.color = state.t2Color;
-            t2ScoreEl.style.color = state.t2Color;
+
+            if (state.t1ScoreColor) {
+                t1ScoreEl.style.color = state.t1ScoreColor;
+            } else {
+                t1ScoreEl.style.color = '';
+            }
+
+            if (state.t2ScoreColor) {
+                t2ScoreEl.style.color = state.t2ScoreColor;
+            } else {
+                t2ScoreEl.style.color = '';
+            }
 
             displayTournamentName.innerText = state.tournamentName;
             displayT1Name.innerText = state.team1Name;
@@ -799,6 +921,7 @@
             displayWinningScore.innerText = `Game to ${state.winningScore}`;
 
             updateKeyBadges();
+            updateKeyBadgesVisibility();
         }
 
         function formatKeyName(code) {
@@ -821,6 +944,17 @@
             if (document.getElementById('badge-server2')) document.getElementById('badge-server2').innerText = formatKeyName(kb.server2);
         }
 
+        function updateKeyBadgesVisibility() {
+            const badges = document.querySelectorAll('[id^="badge-"]');
+            badges.forEach(b => {
+                if (state.showKeyBadges) {
+                    b.classList.remove('hidden');
+                } else {
+                    b.classList.add('hidden');
+                }
+            });
+        }
+
         if (isSpectator) {
             document.getElementById('top-right-buttons').classList.add('hidden');
             document.getElementById('bottom-controls').classList.add('hidden');
@@ -829,9 +963,6 @@
 
             const timeoutControlsContainer = document.getElementById('timeout-controls-container');
             if (timeoutControlsContainer) timeoutControlsContainer.classList.add('hidden');
-
-            const headerScoreContainer = document.getElementById('header-score-container');
-            if (headerScoreContainer) headerScoreContainer.classList.add('hidden');
 
             const spectatorFooterInfo = document.getElementById('spectator-footer-info');
             if (spectatorFooterInfo) {
@@ -885,7 +1016,7 @@
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 md:h-20 md:w-20 mb-4 text-blue-500 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                         </svg>
-                        Click anywhere to launch Scoreboard
+                        Click anywhere to launch Pydjian Pickleball Scoreboard
                     `;
                     document.body.appendChild(startupOverlay);
                     startupOverlay.addEventListener('click', () => {
@@ -899,11 +1030,11 @@
         function applyThemeMode() {
             const root = document.documentElement;
             const body = document.body;
-            
+
             body.className = body.className.replace(/\btheme-\S+/g, '').trim();
             root.classList.remove('dark');
 
-            if (['neon', 'retro-led', 'espn', 'nba', 'kantigo', 'noir', 'minimalist', 'carbon', 'vibrant'].includes(state.theme)) {
+            if (['neon', 'retro-led', 'espn', 'nba', 'pydjian', 'noir', 'minimalist', 'carbon', 'vibrant'].includes(state.theme)) {
                 body.classList.add(`theme-${state.theme}`);
                 if (['neon', 'retro-led', 'espn', 'noir', 'carbon'].includes(state.theme)) {
                     root.classList.add('dark');
@@ -949,6 +1080,7 @@
                 state.gameOver = previousState.gameOver;
                 state.matchOver = previousState.matchOver;
                 updateUI();
+                syncState();
             }
         }
 
@@ -963,7 +1095,7 @@
         function handleInlineEdit(field) {
             if (isSpectator) return;
             if (field === 'tournament') {
-                state.tournamentName = displayTournamentName.innerText.trim() || "MATCH SCOREBOARD";
+                state.tournamentName = displayTournamentName.innerText.trim() || "PYDJIAN™ SCOREBOARDS";
                 displayTournamentName.innerText = state.tournamentName; 
             } else if (field === 't1') {
                 state.team1Name = displayT1Name.innerText.trim() || "Team 1";
@@ -973,24 +1105,33 @@
                 displayT2Name.innerText = state.team2Name;
             }
             updateUI();
+            syncState();
         }
 
         function switchSettingsTab(tabName) {
-            const genContent = document.getElementById('tab-content-general');
+            const rulesContent = document.getElementById('tab-content-rules');
+            const displayContent = document.getElementById('tab-content-display');
             const keysContent = document.getElementById('tab-content-keys');
-            const genBtn = document.getElementById('tab-btn-general');
+            const rulesBtn = document.getElementById('tab-btn-rules');
+            const displayBtn = document.getElementById('tab-btn-display');
             const keysBtn = document.getElementById('tab-btn-keys');
 
-            if (tabName === 'general') {
-                genContent.classList.remove('hidden');
-                keysContent.classList.add('hidden');
-                genBtn.className = "pb-3 font-bold text-sm border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 transition-colors cursor-pointer";
-                keysBtn.className = "pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer";
+            rulesContent.classList.add('hidden');
+            displayContent.classList.add('hidden');
+            keysContent.classList.add('hidden');
+            rulesBtn.className = "pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer whitespace-nowrap";
+            displayBtn.className = "pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer whitespace-nowrap";
+            keysBtn.className = "pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer whitespace-nowrap";
+
+            if (tabName === 'rules') {
+                rulesContent.classList.remove('hidden');
+                rulesBtn.className = "pb-3 font-bold text-sm border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 transition-colors cursor-pointer whitespace-nowrap";
+            } else if (tabName === 'display') {
+                displayContent.classList.remove('hidden');
+                displayBtn.className = "pb-3 font-bold text-sm border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 transition-colors cursor-pointer whitespace-nowrap";
             } else {
                 keysContent.classList.remove('hidden');
-                genContent.classList.add('hidden');
-                keysBtn.className = "pb-3 font-bold text-sm border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 transition-colors cursor-pointer";
-                genBtn.className = "pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer";
+                keysBtn.className = "pb-3 font-bold text-sm border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 transition-colors cursor-pointer whitespace-nowrap";
 
                 const kb = state.keyBindings || {};
                 document.getElementById('bind-point').value = formatKeyName(kb.point);
@@ -1021,6 +1162,7 @@
                 switchSettingsTab('keys');
             }
             cancelKeyCapture();
+            syncState();
         }
 
         function cancelKeyCapture() {
@@ -1037,6 +1179,8 @@
             inputMaxTimeouts.value = state.maxTimeouts;
             inputAutoSwitch.checked = state.autoSwitchSides;
             inputFullscreenStartup.checked = state.fullscreenStartup;
+            inputShowBadges.checked = state.showKeyBadges;
+            inputShowControls.checked = state.showControlDock;
             inputTheme.value = state.theme;
             inputTournament.value = state.tournamentName;
             inputT1.value = state.team1Name;
@@ -1045,8 +1189,10 @@
             inputColorHeader.value = state.headerColor;
             inputColorT1.value = state.t1Color;
             inputColorT2.value = state.t2Color;
+            inputColorT1Score.value = state.t1ScoreColor || "#ffffff";
+            inputColorT2Score.value = state.t2ScoreColor || "#ffffff";
 
-            switchSettingsTab('general');
+            switchSettingsTab('rules');
             settingsModal.classList.remove('hidden');
         }
 
@@ -1065,14 +1211,18 @@
             state.maxTimeouts = parseInt(inputMaxTimeouts.value, 10);
             state.autoSwitchSides = inputAutoSwitch.checked;
             state.fullscreenStartup = inputFullscreenStartup.checked;
+            state.showKeyBadges = inputShowBadges.checked;
+            state.showControlDock = inputShowControls.checked;
             state.theme = inputTheme.value;
-            state.tournamentName = inputTournament.value || "MATCH SCOREBOARD";
+            state.tournamentName = inputTournament.value || "PYDJIAN™ SCOREBOARDS";
             state.team1Name = inputT1.value || "Team 1";
             state.team2Name = inputT2.value || "Team 2";
             state.fontFamily = inputFont.value;
             state.headerColor = inputColorHeader.value;
             state.t1Color = inputColorT1.value;
             state.t2Color = inputColorT2.value;
+            state.t1ScoreColor = inputColorT1Score.value;
+            state.t2ScoreColor = inputColorT2Score.value;
 
             applyDOMSettings();
 
@@ -1087,6 +1237,7 @@
             checkWinCondition();
             closeSettings();
             updateUI(); 
+            syncState();
         }
 
         function renderTimeoutButtons() {
@@ -1109,11 +1260,11 @@
                 ? "relative bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 border border-slate-300 dark:border-slate-700 px-3 py-2 rounded-2xl text-[10px] md:text-xs font-extrabold flex flex-col items-center justify-center cursor-not-allowed opacity-50 h-full min-w-[65px]"
                 : "relative bg-amber-500 hover:bg-amber-400 text-white border border-amber-600 px-3 py-2 rounded-2xl text-[10px] md:text-xs font-extrabold flex flex-col items-center justify-center transition-all shadow-md active:scale-95 h-full min-w-[65px] cursor-pointer";
             t1Btn.innerHTML = `
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span class="whitespace-nowrap">${t1Remaining} Left</span>
-                <span class="absolute top-1 right-1 text-[8px] font-mono bg-black/40 px-1 py-0.5 rounded text-amber-200 border border-white/20">${formatKeyName(kb.timeout1)}</span>`;
+                <span id="badge-timeout1" class="absolute -top-1 -right-1 text-[9px] font-mono bg-slate-900 text-white px-1 rounded border border-slate-700 ${state.showKeyBadges ? '' : 'hidden'}">${formatKeyName(kb.timeout1)}</span>`;
             t1Container.appendChild(t1Btn);
 
             const t2Remaining = max - state.t2TimeoutsUsed;
@@ -1126,11 +1277,11 @@
                 ? "relative bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 border border-slate-300 dark:border-slate-700 px-3 py-2 rounded-2xl text-[10px] md:text-xs font-extrabold flex flex-col items-center justify-center cursor-not-allowed opacity-50 h-full min-w-[65px]"
                 : "relative bg-amber-500 hover:bg-amber-400 text-white border border-amber-600 px-3 py-2 rounded-2xl text-[10px] md:text-xs font-extrabold flex flex-col items-center justify-center transition-all shadow-md active:scale-95 h-full min-w-[65px] cursor-pointer";
             t2Btn.innerHTML = `
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span class="whitespace-nowrap">${t2Remaining} Left</span>
-                <span class="absolute top-1 right-1 text-[8px] font-mono bg-black/40 px-1 py-0.5 rounded text-amber-200 border border-white/20">${formatKeyName(kb.timeout2)}</span>`;
+                <span id="badge-timeout2" class="absolute -top-1 -right-1 text-[9px] font-mono bg-slate-900 text-white px-1 rounded border border-slate-700 ${state.showKeyBadges ? '' : 'hidden'}">${formatKeyName(kb.timeout2)}</span>`;
             t2Container.appendChild(t2Btn);
         }
 
@@ -1222,6 +1373,16 @@
             t2SetsWonEl.innerText = state.team2SetsWon;
 
             renderTimeoutButtons();
+            updateKeyBadgesVisibility();
+
+            const bottomControls = document.getElementById('bottom-controls');
+            if (!isSpectator) {
+                if (state.showControlDock) {
+                    bottomControls.classList.remove('hidden');
+                } else {
+                    bottomControls.classList.add('hidden');
+                }
+            }
 
             if (state.matchType === 'singles' || state.scoringFormat === 'rally') {
                 serverNumberContainer.classList.add('hidden');
@@ -1297,8 +1458,8 @@
                 else { t2SetServeBtn.classList.add('hidden'); }
             }
 
-            const activeDotClass = "cursor-pointer w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold bg-blue-600 text-white hover:bg-blue-500 transition-all shadow-md shadow-blue-500/30 shrink-0 relative";
-            const inactiveDotClass = "cursor-pointer w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300 transition-all shadow-sm shrink-0 relative";
+            const activeDotClass = "cursor-pointer w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-base sm:text-lg font-bold bg-blue-600 text-white hover:bg-blue-500 transition-all shadow-md shadow-blue-500/30 shrink-0 relative";
+            const inactiveDotClass = "cursor-pointer w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-base sm:text-lg font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300 transition-all shadow-sm shrink-0 relative";
 
             if (state.serverNumber === 1) {
                 s1Dot.className = activeDotClass; s2Dot.className = inactiveDotClass;
@@ -1327,7 +1488,7 @@
                 const specGameEl = document.getElementById('spectator-game-x-out-of-3');
                 const specScoreEl = document.getElementById('spectator-score-display');
                 if (specGameEl) {
-                    specGameEl.innerHTML = `GAME <span class="text-xl md:text-2xl font-bold text-white">${currentGameNum}</span> OF <span class="text-xl md:text-2xl font-bold text-white">3</span>`;
+                    specGameEl.innerHTML = `GAME <span class="text-xl md:text-2xl font-bold text-white">${currentGameNum}</span>`;
                 }
                 if (specScoreEl) {
                     const formatScoreVal = (val) => String(val).padStart(2, '0');
@@ -1342,66 +1503,43 @@
             if (state.matchOver) {
                 const winningTeamName = state.team1SetsWon > state.team2SetsWon ? state.team1Name : state.team2Name;
                 announceDisplay.innerText = `MATCH OVER - ${winningTeamName.toUpperCase()} WINS THE MATCH!`;
-                announceDisplay.classList.replace('text-blue-600', 'text-green-600');
-                announceDisplay.classList.replace('dark:text-blue-400', 'dark:text-emerald-400');
+                announceDisplay.className = "text-green-600 dark:text-emerald-400 font-mono text-xs sm:text-base md:text-lg font-bold tracking-wide";
             } else if (state.gameOver) {
                 const winningSetName = state.team1Score > state.team2Score ? state.team1Name : state.team2Name;
                 announceDisplay.innerText = `SET OVER - ${winningSetName.toUpperCase()} WINS SET${isSpectator ? '' : ' (Click Point or Score to start next set)'}`;
-                announceDisplay.classList.replace('text-blue-600', 'text-amber-600');
-                announceDisplay.classList.replace('dark:text-blue-400', 'dark:text-amber-400');
+                announceDisplay.className = "text-amber-600 dark:text-amber-400 font-mono text-xs sm:text-base md:text-lg font-bold tracking-wide";
+            } else if (state.matchType === 'singles' || state.scoringFormat === 'rally') {
+                announceDisplay.innerText = `Score: ${state.team1Score} - ${state.team2Score}`;
+                announceDisplay.className = "text-blue-600 dark:text-blue-400 font-mono text-xs sm:text-base md:text-lg font-bold tracking-wide";
             } else {
-                if (state.scoringFormat === 'rally') {
-                    announceDisplay.innerText = `Score: ${state.team1Score} - ${state.team2Score} (${state.servingTeam === 1 ? state.team1Name : state.team2Name} Serving)`;
-                } else {
-                    if (state.matchType === 'singles') {
-                        announceDisplay.innerText = `Score: ${serveScore} - ${receiveScore}`;
-                    } else {
-                        announceDisplay.innerText = `Score: ${serveScore} - ${receiveScore} - ${state.serverNumber}`;
-                    }
-                }
-                announceDisplay.classList.replace('text-green-600', 'text-blue-600');
-                announceDisplay.classList.replace('text-amber-600', 'text-blue-600');
-                announceDisplay.classList.replace('dark:text-emerald-400', 'dark:text-blue-400');
-                announceDisplay.classList.replace('dark:text-amber-400', 'dark:text-blue-400');
-            }
-
-            syncState();
-        }
-
-        function checkWinCondition() {
-            const winTarget = state.winningScore;
-            if (!state.gameOver && !state.matchOver) {
-                if (state.team1Score >= winTarget && (state.team1Score - state.team2Score) >= 2) {
-                    state.gameOver = true; state.team1SetsWon++;
-                } else if (state.team2Score >= winTarget && (state.team2Score - state.team1Score) >= 2) {
-                    state.gameOver = true; state.team2SetsWon++;
-                }
-            }
-            if (state.team1SetsWon >= 2 || state.team2SetsWon >= 2) {
-                state.matchOver = true; state.gameOver = true;
+                announceDisplay.innerText = `Score: ${serveScore} - ${receiveScore} - ${state.serverNumber}`;
+                announceDisplay.className = "text-blue-600 dark:text-blue-400 font-mono text-xs sm:text-base md:text-lg font-bold tracking-wide";
             }
         }
 
-        function triggerScoreAnimation(el) {
-            el.classList.add('score-animate');
-            setTimeout(() => el.classList.remove('score-animate'), 300);
+        function handleScoreClick(team) {
+            if (isSpectator) return;
+            if (state.gameOver || state.matchOver) {
+                startNextSet();
+                return;
+            }
+            if (state.servingTeam === team) {
+                handlePoint();
+            } else {
+                setServingTeam(team);
+            }
         }
 
         function handlePoint() {
-            if (isSpectator || state.matchOver) return;
-
-            if (state.gameOver && !state.matchOver) {
-                saveStateForUndo();
-                state.team1Score = 0; state.team2Score = 0;
-                state.t1TimeoutsUsed = 0; state.t2TimeoutsUsed = 0;
-                state.gameOver = false;
-                updateUI();
+            if (isSpectator) return;
+            if (state.gameOver || state.matchOver) {
+                startNextSet();
                 return;
             }
 
             saveStateForUndo();
+
             if (state.scoringFormat === 'rally') {
-                // In rally scoring, the serving team wins the point and keeps/wins the serve. If receiving team won the point, they win the point and take over the serve.
                 if (state.servingTeam === 1) {
                     state.team1Score++;
                     triggerScoreAnimation(t1ScoreEl);
@@ -1410,7 +1548,6 @@
                     triggerScoreAnimation(t2ScoreEl);
                 }
             } else {
-                // Side-out scoring (Traditional)
                 if (state.servingTeam === 1) {
                     state.team1Score++;
                     triggerScoreAnimation(t1ScoreEl);
@@ -1419,62 +1556,10 @@
                     triggerScoreAnimation(t2ScoreEl);
                 }
             }
+
             checkWinCondition();
             updateUI();
-        }
-
-        function handleScoreClick(team) {
-            if (isSpectator || state.matchOver) return;
-
-            if (state.gameOver && !state.matchOver) {
-                saveStateForUndo();
-                state.team1Score = 0; state.team2Score = 0;
-                state.t1TimeoutsUsed = 0; state.t2TimeoutsUsed = 0;
-                state.gameOver = false;
-                updateUI();
-                return;
-            }
-
-            if (state.scoringFormat === 'rally') {
-                saveStateForUndo();
-                if (team === 1) {
-                    state.team1Score++;
-                    triggerScoreAnimation(t1ScoreEl);
-                } else {
-                    state.team2Score++;
-                    triggerScoreAnimation(t2ScoreEl);
-                }
-                state.servingTeam = team; // Serving team changes/stays to the team that won the rally
-                checkWinCondition();
-                updateUI();
-            } else {
-                // Side-out scoring logic
-                if (state.servingTeam === team) {
-                    saveStateForUndo();
-                    if (team === 1) {
-                        state.team1Score++;
-                        triggerScoreAnimation(t1ScoreEl);
-                    } else {
-                        state.team2Score++;
-                        triggerScoreAnimation(t2ScoreEl);
-                    }
-                    checkWinCondition();
-                    updateUI();
-                } else {
-                    saveStateForUndo();
-                    if (state.matchType === 'singles') {
-                        state.servingTeam = team;
-                    } else {
-                        if (state.serverNumber === 1) {
-                            state.serverNumber = 2;
-                        } else {
-                            state.servingTeam = team;
-                            state.serverNumber = 1; 
-                        }
-                    }
-                    updateUI();
-                }
-            }
+            syncState();
         }
 
         function handleFault() {
@@ -1482,34 +1567,54 @@
             saveStateForUndo();
 
             if (state.scoringFormat === 'rally') {
-                // In rally scoring, a fault against the serving team gives a point and serve to the opposing team
-                state.servingTeam = state.servingTeam === 1 ? 2 : 1;
                 if (state.servingTeam === 1) {
-                    state.team1Score++;
-                    triggerScoreAnimation(t1ScoreEl);
-                } else {
                     state.team2Score++;
+                    state.servingTeam = 2;
                     triggerScoreAnimation(t2ScoreEl);
+                } else {
+                    state.team1Score++;
+                    state.servingTeam = 1;
+                    triggerScoreAnimation(t1ScoreEl);
                 }
-                checkWinCondition();
             } else {
-                // Side-out scoring fault logic
                 if (state.matchType === 'singles') {
                     state.servingTeam = state.servingTeam === 1 ? 2 : 1;
                 } else {
                     if (state.serverNumber === 1) {
                         state.serverNumber = 2;
                     } else {
+                        state.serverNumber = 1;
                         state.servingTeam = state.servingTeam === 1 ? 2 : 1;
-                        state.serverNumber = 1; 
                     }
                 }
             }
+
+            checkWinCondition();
             updateUI();
+            syncState();
+        }
+
+        function setServingTeam(team) {
+            if (isSpectator || state.gameOver || state.matchOver) return;
+            saveStateForUndo();
+            state.servingTeam = team;
+            if (state.matchType === 'doubles' && state.scoringFormat !== 'rally') {
+                state.serverNumber = 1;
+            }
+            updateUI();
+            syncState();
+        }
+
+        function setServerNumber(num) {
+            if (isSpectator || state.gameOver || state.matchOver) return;
+            saveStateForUndo();
+            state.serverNumber = num;
+            updateUI();
+            syncState();
         }
 
         function adjustScore(team, delta) {
-            if (isSpectator || state.matchOver) return;
+            if (isSpectator) return;
             saveStateForUndo();
             if (team === 1) {
                 state.team1Score = Math.max(0, state.team1Score + delta);
@@ -1518,79 +1623,86 @@
                 state.team2Score = Math.max(0, state.team2Score + delta);
                 triggerScoreAnimation(t2ScoreEl);
             }
+            if (state.gameOver) state.gameOver = false;
+            if (state.matchOver) state.matchOver = false;
             checkWinCondition();
             updateUI();
+            syncState();
         }
 
-        function setServerNumber(num) {
-            if (isSpectator || state.matchType === 'singles' || state.scoringFormat === 'rally') return;
-            saveStateForUndo();
-            state.serverNumber = num;
-            updateUI();
-        }
+        function checkWinCondition() {
+            const target = state.winningScore;
+            const t1 = state.team1Score;
+            const t2 = state.team2Score;
 
-        function setServingTeam(team) {
-            if (isSpectator) return;
-            saveStateForUndo();
-            state.servingTeam = team;
-            if (state.matchType === 'doubles' && state.scoringFormat === 'side-out' && (state.team1Score > 0 || state.team2Score > 0)) {
-                state.serverNumber = 1; 
+            if ((t1 >= target && t1 - t2 >= 2) || (t2 >= target && t2 - t1 >= 2)) {
+                state.gameOver = true;
+
+                if (t1 > t2) {
+                    state.team1SetsWon++;
+                } else {
+                    state.team2SetsWon++;
+                }
+
+                if (state.team1SetsWon >= 2 || state.team2SetsWon >= 2) {
+                    state.matchOver = true;
+                }
             }
+        }
+
+        function startNextSet() {
+            if (isSpectator) return;
+            if (state.matchOver) return;
+            saveStateForUndo();
+            state.team1Score = 0;
+            state.team2Score = 0;
+            state.gameOver = false;
+            state.servingTeam = 1;
+            state.serverNumber = 2;
             updateUI();
+            syncState();
         }
 
         function resetGame() {
             if (isSpectator) return;
-            if (confirm("Are you sure you want to reset the match score?")) {
+            if (confirm("Are you sure you want to reset the current match score?")) {
                 saveStateForUndo();
-                state.team1Score = 0; state.team2Score = 0;
-                state.team1SetsWon = 0; state.team2SetsWon = 0;
-                state.t1TimeoutsUsed = 0; state.t2TimeoutsUsed = 0;
+                state.team1Score = 0;
+                state.team2Score = 0;
+                state.team1SetsWon = 0;
+                state.team2SetsWon = 0;
+                state.t1TimeoutsUsed = 0;
+                state.t2TimeoutsUsed = 0;
                 state.servingTeam = 1;
-                state.serverNumber = state.matchType === 'doubles' ? 2 : 1;
-                state.gameOver = false; state.matchOver = false;
+                state.serverNumber = 2;
+                state.gameOver = false;
+                state.matchOver = false;
+                closeTimeoutModal();
                 updateUI();
+                syncState();
             }
         }
 
         window.addEventListener('keydown', (e) => {
-            if (isSpectator || activeKeyCaptureAction) return;
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.getAttribute('contenteditable') === 'true') {
-                return;
-            }
+            if (isSpectator || activeKeyCaptureAction || settingsModal.classList.contains('hidden') === false) return;
+            if (e.target.tagName === 'INPUT' || e.target.isContentEditable) return;
 
             const kb = state.keyBindings || {};
-            if (e.code === kb.point) {
-                e.preventDefault();
-                handlePoint();
-            } else if (e.code === kb.fault) {
-                e.preventDefault();
-                handleFault();
-            } else if (e.code === kb.timeout1) {
-                e.preventDefault();
-                if (state.t1TimeoutsUsed < state.maxTimeouts && !state.timeoutActive) triggerTimeout(1);
-            } else if (e.code === kb.timeout2) {
-                e.preventDefault();
-                if (state.t2TimeoutsUsed < state.maxTimeouts && !state.timeoutActive) triggerTimeout(2);
-            } else if (e.code === kb.undo) {
-                e.preventDefault();
-                undo();
-            } else if (e.code === kb.reset) {
-                e.preventDefault();
-                resetGame();
-            } else if (e.code === kb.server1 && state.matchType === 'doubles' && state.scoringFormat === 'side-out') {
-                e.preventDefault();
-                setServerNumber(1);
-            } else if (e.code === kb.server2 && state.matchType === 'doubles' && state.scoringFormat === 'side-out') {
-                e.preventDefault();
-                setServerNumber(2);
-            }
+
+            if (e.code === kb.point) { e.preventDefault(); handlePoint(); }
+            else if (e.code === kb.fault) { e.preventDefault(); handleFault(); }
+            else if (e.code === kb.timeout1) { e.preventDefault(); triggerTimeout(1); }
+            else if (e.code === kb.timeout2) { e.preventDefault(); triggerTimeout(2); }
+            else if (e.code === kb.undo) { e.preventDefault(); undo(); }
+            else if (e.code === kb.reset) { e.preventDefault(); resetGame(); }
+            else if (e.code === kb.server1 && state.matchType === 'doubles' && state.scoringFormat !== 'rally') { e.preventDefault(); setServerNumber(1); }
+            else if (e.code === kb.server2 && state.matchType === 'doubles' && state.scoringFormat !== 'rally') { e.preventDefault(); setServerNumber(2); }
         });
 
-        applyThemeMode();
+        // Initialize App
+        initSplashScreen();
         applyDOMSettings();
         updateUI();
-        if (state.timeoutActive) startTimeoutInterval();
     </script>
 </body>
 </html>
