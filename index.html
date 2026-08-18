@@ -5,7 +5,7 @@
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>PYDJIAN™ PICKLEBALL SCOREBOARD</title>
 
     <!-- Tab Bar Favicon -->
@@ -159,6 +159,74 @@
             background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, rgba(15, 23, 42, 0.6) 100%);
             box-shadow: 0 0 30px rgba(59, 130, 246, 0.4), inset 0 0 20px rgba(59, 130, 246, 0.2);
         }
+
+        /* Safe-area support for notched phones when streaming/casting */
+        #top-right-buttons {
+            top: calc(0.75rem + env(safe-area-inset-top, 0px));
+            right: calc(0.75rem + env(safe-area-inset-right, 0px));
+        }
+        @media (min-width: 768px) {
+            #top-right-buttons {
+                top: calc(1.5rem + env(safe-area-inset-top, 0px));
+                right: calc(1.5rem + env(safe-area-inset-right, 0px));
+            }
+        }
+
+        /* --- Draggable Scorebug (broadcast overlay) --- */
+        #scorebug {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            will-change: transform;
+        }
+        #scorebug.scorebug-dragging {
+            transition: none !important;
+            cursor: grabbing !important;
+        }
+        #scorebug:not(.scorebug-dragging) {
+            transition: box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+        #scorebug-drag-handle {
+            cursor: grab;
+            touch-action: none;
+        }
+        #scorebug.scorebug-locked #scorebug-drag-handle {
+            cursor: default;
+        }
+        .scorebug-serve-dot {
+            box-shadow: 0 0 8px 1px rgba(250, 204, 21, 0.8);
+        }
+
+        /* Compact fallback sizing, applied via JS only when the bug's
+           natural content width (e.g. long team names) would overflow
+           the viewport, so it always fits seamlessly on small phones. */
+        #scorebug.scorebug-compact #scorebug-t1-name,
+        #scorebug.scorebug-compact #scorebug-t2-name {
+            font-size: 9px;
+            letter-spacing: 0;
+        }
+        #scorebug.scorebug-compact #scorebug-t1-score,
+        #scorebug.scorebug-compact #scorebug-t2-score {
+            font-size: 14px;
+        }
+        #scorebug.scorebug-compact #scorebug-t1-sets,
+        #scorebug.scorebug-compact #scorebug-t2-sets {
+            font-size: 8px;
+            padding-left: 3px;
+            padding-right: 3px;
+        }
+        #scorebug.scorebug-compact .scorebug-team-block {
+            gap: 0.25rem;
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+        }
+        #scorebug.scorebug-compact #scorebug-drag-handle {
+            padding-left: 0.375rem;
+            padding-right: 0.375rem;
+        }
+        #scorebug.scorebug-compact .scorebug-ctrl-btn {
+            width: 1.5rem;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 md:p-6 lg:p-8 relative bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-50 overflow-x-hidden">
@@ -241,12 +309,67 @@
             </svg>
         </button>
 
+        <button id="scorebug-toggle-btn" onclick="toggleScorebug()" class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 p-2 md:p-3 rounded-xl flex items-center justify-center transition-all shadow-sm cursor-pointer" title="Toggle Draggable Scorebug (for streaming/broadcast overlays)">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <rect x="3" y="9" width="18" height="6" rx="2" stroke-width="2" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12h.01M12 12h1.5M17 12h.01" />
+            </svg>
+        </button>
+
         <button onclick="openSettings()" class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 p-2 md:p-3 rounded-xl flex items-center justify-center transition-all shadow-sm cursor-pointer" title="Options">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
         </button>
+    </div>
+
+    <!-- Draggable Scorebug (for live streaming / broadcast overlays, e.g. OBS window/display capture) -->
+    <div id="scorebug" class="hidden fixed z-40" style="top: 12px; left: 12px;">
+        <div id="scorebug-inner" class="flex items-stretch bg-slate-950/92 backdrop-blur-md rounded-xl sm:rounded-2xl border border-slate-700/70 shadow-2xl overflow-hidden text-white min-w-[190px] sm:min-w-[260px] max-w-[92vw]">
+
+            <!-- Drag handle -->
+            <div id="scorebug-drag-handle" class="flex items-center justify-center px-2 sm:px-2.5 bg-slate-800/70 border-r border-slate-700/60 shrink-0" title="Drag to reposition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5 text-slate-400" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="9" cy="6" r="1.5" /><circle cx="15" cy="6" r="1.5" />
+                    <circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" />
+                    <circle cx="9" cy="18" r="1.5" /><circle cx="15" cy="18" r="1.5" />
+                </svg>
+            </div>
+
+            <!-- Score content: sized to fit content (auto-resizes for longer team names) -->
+            <div class="flex items-center divide-x divide-slate-700/60 shrink-0">
+                <div class="scorebug-team-block flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 shrink-0">
+                    <span id="scorebug-t1-serve" class="hidden shrink-0 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-yellow-400 scorebug-serve-dot"></span>
+                    <span id="scorebug-t1-name" class="text-[11px] sm:text-sm font-bold uppercase tracking-wide whitespace-nowrap">Team 1</span>
+                    <span id="scorebug-t1-sets" class="shrink-0 text-[9px] sm:text-[11px] font-bold text-slate-300 bg-slate-800 rounded px-1 sm:px-1.5 py-0.5 leading-none">0</span>
+                    <span id="scorebug-t1-score" class="shrink-0 text-base sm:text-xl font-black font-mono tabular-nums leading-none">0</span>
+                </div>
+                <div class="scorebug-team-block flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 shrink-0">
+                    <span id="scorebug-t2-serve" class="hidden shrink-0 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-yellow-400 scorebug-serve-dot"></span>
+                    <span id="scorebug-t2-name" class="text-[11px] sm:text-sm font-bold uppercase tracking-wide whitespace-nowrap">Team 2</span>
+                    <span id="scorebug-t2-sets" class="shrink-0 text-[9px] sm:text-[11px] font-bold text-slate-300 bg-slate-800 rounded px-1 sm:px-1.5 py-0.5 leading-none">0</span>
+                    <span id="scorebug-t2-score" class="shrink-0 text-base sm:text-xl font-black font-mono tabular-nums leading-none">0</span>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex items-stretch shrink-0 border-l border-slate-700/60">
+                <button id="scorebug-lock-btn" onclick="toggleScorebugLock()" class="scorebug-ctrl-btn w-8 sm:w-9 flex items-center justify-center bg-slate-800/70 hover:bg-slate-700 transition-colors cursor-pointer" title="Lock Position">
+                    <svg id="scorebug-lock-icon-unlocked" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0M5 11h14v9a2 2 0 01-2 2H7a2 2 0 01-2-2v-9z" />
+                    </svg>
+                    <svg id="scorebug-lock-icon-locked" class="hidden h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 10-8 0v4h8z" />
+                    </svg>
+                </button>
+                <button onclick="toggleScorebug(false)" class="scorebug-ctrl-btn w-8 sm:w-9 flex items-center justify-center bg-slate-800/70 hover:bg-red-600/80 transition-colors cursor-pointer" title="Hide Scorebug">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- Main Scoreboard Container -->
@@ -272,7 +395,7 @@
         <!-- Score Areas -->
         <div class="flex flex-col md:flex-row gap-4 sm:gap-6 lg:gap-8 p-3 sm:p-6 md:p-8 lg:p-10 relative bg-transparent transition-colors duration-300 flex-1 pt-2 sm:pt-4" id="panels-container">
 
-            <div class="hidden md:flex absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20 flex-col gap-2 items-center justify-center pointer-events-none">
+            <div id="match-info-badges" class="flex flex-row flex-wrap md:flex-col gap-2 items-center justify-center w-full md:w-auto mb-1 md:mb-0 md:absolute md:top-1/2 md:left-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2 md:z-20 pointer-events-none">
                 <span id="display-match-type" class="bg-indigo-100 text-indigo-700 dark:bg-indigo-600 dark:text-white text-xs md:text-base px-3 md:px-6 py-1 md:py-2 rounded-full font-extrabold uppercase tracking-widest shadow-xl border-2 border-indigo-200 dark:border-indigo-500 whitespace-nowrap">Doubles</span>
                 <span id="display-winning-score" class="bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200 border-2 border-slate-300 dark:border-slate-600 text-xs md:text-base px-3 md:px-6 py-1 md:py-2 rounded-full font-extrabold uppercase tracking-widest shadow-xl whitespace-nowrap">Game to 11</span>
                 <div id="point-alert-badge" class="hidden bg-red-600 text-white text-xs md:text-sm px-4 py-1 rounded-full font-black uppercase tracking-widest shadow-lg animate-bounce whitespace-nowrap">Match Point</div>
@@ -591,6 +714,20 @@
                         </label>
                     </div>
 
+                    <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700 gap-4 flex-wrap">
+                        <div>
+                            <label class="text-sm font-semibold text-slate-800 dark:text-slate-200 block">Broadcast Scorebug</label>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">A compact, draggable score overlay for streaming/broadcast capture</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="resetScorebugPosition()" class="text-xs font-bold px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer whitespace-nowrap">Reset Position</button>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="input-scorebug-enabled" onchange="toggleScorebug(this.checked)" class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+                    </div>
+
                     <!-- Custom Accent Colors -->
                     <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
                         <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-3 uppercase tracking-wide text-center">Custom Accent Colors</label>
@@ -801,12 +938,184 @@
         const inputColorT2 = document.getElementById('input-color-t2');
         const inputColorT1Score = document.getElementById('input-color-t1-score');
         const inputColorT2Score = document.getElementById('input-color-t2-score');
+        const inputScorebugEnabled = document.getElementById('input-scorebug-enabled');
 
         let timeoutInterval = null;
         const totalTimeoutSeconds = 60;
         const circumference = 2 * Math.PI * 44;
         let audioCtx = null;
         let activeKeyCaptureAction = null;
+
+        /* ==================== DRAGGABLE SCOREBUG ====================
+           A compact, repositionable score overlay meant to be captured
+           via OBS/streaming software (window or display capture). It
+           mirrors the live match state and can be dragged anywhere on
+           screen, locked in place, hidden, and its position persists
+           per-device across sessions. */
+        const SCOREBUG_STORAGE_KEY = 'pydjian_pb_scorebug_state';
+        const scorebugEl = document.getElementById('scorebug');
+        const scorebugHandle = document.getElementById('scorebug-drag-handle');
+
+        let scorebugState = { enabled: false, locked: false, top: 12, left: 12 };
+        (function loadScorebugState() {
+            try {
+                const saved = localStorage.getItem(SCOREBUG_STORAGE_KEY);
+                if (saved) Object.assign(scorebugState, JSON.parse(saved));
+            } catch (e) {}
+        })();
+
+        function saveScorebugState() {
+            try { localStorage.setItem(SCOREBUG_STORAGE_KEY, JSON.stringify(scorebugState)); } catch (e) {}
+        }
+
+        function clampScorebugPosition() {
+            if (!scorebugEl) return;
+            const maxLeft = Math.max(0, window.innerWidth - scorebugEl.offsetWidth - 4);
+            const maxTop = Math.max(0, window.innerHeight - scorebugEl.offsetHeight - 4);
+            scorebugState.left = Math.min(Math.max(0, scorebugState.left), maxLeft);
+            scorebugState.top = Math.min(Math.max(0, scorebugState.top), maxTop);
+        }
+
+        // Auto-resizes the scorebug so long team names (up to ~10
+        // characters and beyond) always display in full: the bug first
+        // grows to fit its content naturally, and only falls back to a
+        // tighter "compact" preset if that would overflow the current
+        // screen width (e.g. two long names on a small phone).
+        function fitScorebugToViewport() {
+            if (!scorebugEl || scorebugEl.classList.contains('hidden')) return;
+            scorebugEl.classList.remove('scorebug-compact');
+            const available = window.innerWidth - 16;
+            if (scorebugEl.scrollWidth > available) {
+                scorebugEl.classList.add('scorebug-compact');
+            }
+        }
+
+        function renderScorebugPosition() {
+            if (!scorebugEl) return;
+            fitScorebugToViewport();
+            clampScorebugPosition();
+            scorebugEl.style.left = scorebugState.left + 'px';
+            scorebugEl.style.top = scorebugState.top + 'px';
+        }
+
+        function applyScorebugVisibility() {
+            if (!scorebugEl) return;
+            scorebugEl.classList.toggle('hidden', !scorebugState.enabled);
+            scorebugEl.classList.toggle('scorebug-locked', scorebugState.locked);
+            const lockedIcon = document.getElementById('scorebug-lock-icon-locked');
+            const unlockedIcon = document.getElementById('scorebug-lock-icon-unlocked');
+            if (lockedIcon && unlockedIcon) {
+                lockedIcon.classList.toggle('hidden', !scorebugState.locked);
+                unlockedIcon.classList.toggle('hidden', scorebugState.locked);
+            }
+            const toggleBtn = document.getElementById('scorebug-toggle-btn');
+            if (toggleBtn) {
+                toggleBtn.classList.toggle('bg-blue-600', scorebugState.enabled);
+                toggleBtn.classList.toggle('text-white', scorebugState.enabled);
+                toggleBtn.classList.toggle('border-blue-500', scorebugState.enabled);
+            }
+            if (inputScorebugEnabled) inputScorebugEnabled.checked = scorebugState.enabled;
+        }
+
+        function toggleScorebug(force) {
+            scorebugState.enabled = typeof force === 'boolean' ? force : !scorebugState.enabled;
+            if (scorebugState.enabled) renderScorebugPosition();
+            applyScorebugVisibility();
+            saveScorebugState();
+        }
+
+        function toggleScorebugLock() {
+            scorebugState.locked = !scorebugState.locked;
+            applyScorebugVisibility();
+            saveScorebugState();
+        }
+
+        function resetScorebugPosition() {
+            scorebugState.top = 12;
+            scorebugState.left = 12;
+            renderScorebugPosition();
+            saveScorebugState();
+        }
+
+        (function setupScorebugDrag() {
+            if (!scorebugEl || !scorebugHandle) return;
+            let dragging = false;
+            let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+            function onPointerDown(e) {
+                if (scorebugState.locked) return;
+                dragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                startLeft = scorebugState.left;
+                startTop = scorebugState.top;
+                scorebugEl.classList.add('scorebug-dragging');
+                try { scorebugHandle.setPointerCapture(e.pointerId); } catch (err) {}
+                e.preventDefault();
+            }
+
+            function onPointerMove(e) {
+                if (!dragging) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                scorebugState.left = startLeft + dx;
+                scorebugState.top = startTop + dy;
+                renderScorebugPosition();
+            }
+
+            function onPointerUp(e) {
+                if (!dragging) return;
+                dragging = false;
+                scorebugEl.classList.remove('scorebug-dragging');
+                try { scorebugHandle.releasePointerCapture(e.pointerId); } catch (err) {}
+                saveScorebugState();
+            }
+
+            scorebugHandle.addEventListener('pointerdown', onPointerDown);
+            scorebugHandle.addEventListener('pointermove', onPointerMove);
+            scorebugHandle.addEventListener('pointerup', onPointerUp);
+            scorebugHandle.addEventListener('pointercancel', onPointerUp);
+        })();
+
+        window.addEventListener('resize', () => { if (scorebugState.enabled) renderScorebugPosition(); });
+
+        // Keep the scorebug in sync if it's enabled/moved from another
+        // window of the same session (e.g. spectator window used as an
+        // OBS browser source alongside the main control window).
+        window.addEventListener('storage', (e) => {
+            if (e.key === SCOREBUG_STORAGE_KEY && e.newValue) {
+                try {
+                    scorebugState = Object.assign({ enabled: false, locked: false, top: 12, left: 12 }, JSON.parse(e.newValue));
+                    renderScorebugPosition();
+                    applyScorebugVisibility();
+                } catch (err) {}
+            }
+        });
+
+        function updateScorebugUI() {
+            if (!scorebugEl) return;
+            const t1NameEl = document.getElementById('scorebug-t1-name');
+            const t2NameEl = document.getElementById('scorebug-t2-name');
+            const t1ScoreBugEl = document.getElementById('scorebug-t1-score');
+            const t2ScoreBugEl = document.getElementById('scorebug-t2-score');
+            const t1SetsBugEl = document.getElementById('scorebug-t1-sets');
+            const t2SetsBugEl = document.getElementById('scorebug-t2-sets');
+            const t1ServeBugEl = document.getElementById('scorebug-t1-serve');
+            const t2ServeBugEl = document.getElementById('scorebug-t2-serve');
+
+            if (t1NameEl) t1NameEl.innerText = state.team1Name;
+            if (t2NameEl) t2NameEl.innerText = state.team2Name;
+            if (t1ScoreBugEl) t1ScoreBugEl.innerText = state.team1Score;
+            if (t2ScoreBugEl) t2ScoreBugEl.innerText = state.team2Score;
+            if (t1SetsBugEl) t1SetsBugEl.innerText = state.team1SetsWon;
+            if (t2SetsBugEl) t2SetsBugEl.innerText = state.team2SetsWon;
+
+            if (t1ServeBugEl) t1ServeBugEl.classList.toggle('hidden', state.servingTeam !== 1);
+            if (t2ServeBugEl) t2ServeBugEl.classList.toggle('hidden', state.servingTeam !== 2);
+
+            renderScorebugPosition();
+        }
+        /* ================== END DRAGGABLE SCOREBUG ================== */
 
         function initSplashScreen() {
             if (isSpectator) {
@@ -1191,6 +1500,7 @@
             inputColorT2.value = state.t2Color;
             inputColorT1Score.value = state.t1ScoreColor || "#ffffff";
             inputColorT2Score.value = state.t2ScoreColor || "#ffffff";
+            inputScorebugEnabled.checked = scorebugState.enabled;
 
             switchSettingsTab('rules');
             settingsModal.classList.remove('hidden');
@@ -1372,6 +1682,7 @@
             t1SetsWonEl.innerText = state.team1SetsWon;
             t2SetsWonEl.innerText = state.team2SetsWon;
 
+            updateScorebugUI();
             renderTimeoutButtons();
             updateKeyBadgesVisibility();
 
@@ -1703,6 +2014,8 @@
         initSplashScreen();
         applyDOMSettings();
         updateUI();
+        renderScorebugPosition();
+        applyScorebugVisibility();
     </script>
 </body>
 </html>
